@@ -207,7 +207,7 @@ CI runs on pull requests, and on pushes to `main` that change more than the dail
 The workflows:
 
 - **CI** runs the tests on pull requests and pushes to `main`.
-- **Deploy** publishes the site. It runs by hand only.
+- **Deploy** publishes the site. It runs by hand only, and it is kept disabled between runs, so enable it before a run.
 - **Publish hits** and **Publish vocabulary** update the two Hugging Face datasets when their files change on `main`.
 - **Validate submission** checks an anagram submitted as a GitHub issue.
 - **Hits nightly** and **Export promotions** are switched off.
@@ -256,7 +256,7 @@ One trap if you edit `_headers`: Pages applies **every** matching rule and appen
 
 ## License
 
-The code is MIT; see <LICENSE>. The data comes from other sources under their own terms, set out in full in <THIRD-PARTY-NOTICES.md>:
+The code is MIT; see [LICENSE](LICENSE). The data comes from other sources under their own terms, set out in full in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md):
 
 - **Words:** the [English OpenList](https://huggingface.co/datasets/ryanjosephkamp/english-openlist). Its maintainer's own contribution is MIT; the sources it was assembled from keep their own terms, which the dataset's card names.
 - **Frequencies:** [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018), whose content is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The frequency bytes and the Common tier in `apps/web/public/dict/` are adapted from it and offered under CC BY-SA 4.0.
