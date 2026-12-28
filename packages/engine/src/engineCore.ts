@@ -294,6 +294,12 @@ export class EngineCore {
           return await this.#alone(() => this.#next(request.id, request.query, request.limit));
         case 'finish':
           return await this.#alone(() => this.#finish(request.id, request.query, request.limit));
+        case 'under':
+          return await this.#alone(() => this.#under(request.id, request.query, request.path));
+        case 'places':
+          return await this.#alone(() => this.#places(request.id, request.query, request.at));
+        case 'place':
+          return await this.#alone(() => this.#place(request.id, request.query, request.words));
         case 'spellings':
           return this.#spellings(request.id, request.word, request.tier);
         case 'lookup':
@@ -671,6 +677,48 @@ export class EngineCore {
       .map((w) => ({ word: q.word(w.id), ways: String(w.ways), price: m.priceOf(w.id) }))
       .sort((a, b) => a.price - b.price || b.word.length - a.word.length || (a.word < b.word ? -1 : 1));
     this.#port.post({ k: 'next', id, ways: String(found.left), words: words.slice(0, limit) });
+  }
+
+  /** The question being asked about level by level, kept so that the next level needs no counting. */
+  #filed: { key: string; q: Question } | null = null;
+  async #filedOf(query: Query): Promise<Question> {
+    const key = JSON.stringify(query);
+    if (this.#filed?.key === key && this.#filed.q.held) return this.#filed.q;
+    const { pieces } = this.#pieces({ ...query, leet: [] });
+    await this.#countPieces(pieces, DEFAULT_MAX_NODES * 40, () => false);
+    const { q } = pieces[0]!;
+    this.#filed = { key, q };
+    return q;
+  }
+
+  async #under(id: number, query: Query, path: readonly number[]): Promise<void> {
+    const q = await this.#filedOf(query);
+    const words = q.under(path);
+    this.#port.post({ k: 'under', id, words: words && words.map((w) => ({ id: w.id, word: q.word(w.id), at: String(w.at), ways: String(w.ways) })) });
+  }
+
+  async #places(id: number, query: Query, at: readonly string[]): Promise<void> {
+    const q = await this.#filedOf(query);
+    const rows = at.map((n) => {
+      const ids = q.rows(BigInt(n), 1)[0];
+      return ids ? q.order(ids).map((w) => q.word(w)) : [];
+    });
+    this.#port.post({ k: 'places', id, rows });
+  }
+
+  async #place(id: number, query: Query, words: readonly string[]): Promise<void> {
+    const m = this.#require();
+    const q = await this.#filedOf(query);
+    const ids = words.map((w) => m.find(w));
+    const at = ids.some((i) => i < 0) ? null : q.placeOf(ids);
+    const path: number[] = [];
+    // Down the index, one level at a time, to the words it is filed under.
+    for (let level = at === null ? null : q.under(path); at !== null && level && level.length > 0; level = q.under(path)) {
+      const under = level.find((w) => at >= w.at && at < w.at + w.ways);
+      if (!under) break;
+      path.push(under.id);
+    }
+    this.#port.post({ k: 'place', id, at: at === null ? null : String(at), path });
   }
 
   async #finish(id: number, query: Query, limit: number): Promise<void> {

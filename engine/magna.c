@@ -413,6 +413,24 @@ EXPORT(walk) u32 walk(u32 most, u32 *out, u32 room) {
   }
   return m;
 }
+/* What is filed under a beginning, which row_ holds as its first n words: every word that can come next, in the list's
+   order, five numbers each in out, the word and then how many places it has. The place the beginning starts at is given
+   in arg_. Returns how many words, or ~0 when nothing is filed that way. */
+EXPORT(under) u32 under(u32 n, u32 *out, u32 room) {
+  u64 code = start_code; Pack p = start_pk; int last = -1; u32 from = 0, m = 0; big at = 0;
+  for (u32 i = 0; i <= n; i++) {
+    if (code < unit_) return i == n ? 0 : ~0u;
+    int k = pivot(p); u32 j = k == last ? from : fg[k];
+    for (; j < fg[k + 1]; j++) { Item *t = &items[file_[j]]; if (!fits(p, t->pk)) continue;
+      if (i < n && file_[j] == row_[i]) break;
+      big w = ways_from(code - t->code, less(p, t->pk), k, j); if (i < n) { at += w; continue; } if (!w) continue;
+      if ((m + 1) * 5 > room) return m; u32 *o = out + m++ * 5; o[0] = file_[j]; for (int h = 0; h < 4; h++) o[1 + h] = (u32)(w >> 32 * h); }
+    if (i == n) break;
+    if (j == fg[k + 1]) return ~0u;
+    Item *t = &items[file_[j]]; code -= t->code; p = less(p, t->pk); last = k; from = j;
+  }
+  arg_[0] = (u64)at; arg_[1] = (u64)(at >> 64); return m;
+}
 /* the first place filed under a word that holds the rarest letter */
 EXPORT(place_of) u64 *place_of(u32 item) {
   int k = pivot(start_pk); big at = 0; give(~(big)0);

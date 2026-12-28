@@ -159,6 +159,9 @@ export type SolveStats = {
 };
 
 /** A word that can go next, how many anagrams go on from it, and its price: how little known it is, from 0 up. */
+/** A word filed under a beginning: the place its answers start at in the dictionary's order, and how many they are. */
+export type UnderWord = { readonly id: number; readonly word: string; readonly at: string; readonly ways: string };
+
 export type NextWord = { readonly word: string; readonly ways: string; readonly price: number };
 
 // ------------------------------------------------------------------ requests
@@ -215,6 +218,30 @@ export type Request =
       readonly id: number;
       readonly query: Query;
       readonly limit: number;
+    }
+  | {
+      /**
+       * One level of the full list, which is filed like an index: the words that come next under a beginning, each a word
+       * by its number, as an earlier answer gave it.
+       */
+      readonly k: 'under';
+      readonly id: number;
+      readonly query: Query;
+      readonly path: readonly number[];
+    }
+  | {
+      /** The answers at some places of the full list, each in the order that reads best. */
+      readonly k: 'places';
+      readonly id: number;
+      readonly query: Query;
+      readonly at: readonly string[];
+    }
+  | {
+      /** The place in the full list of an answer someone has, and the words it is filed under, in order. */
+      readonly k: 'place';
+      readonly id: number;
+      readonly query: Query;
+      readonly words: readonly string[];
     }
   | {
       /** Drops the query being worked on. Nothing more is sent for it. */
@@ -333,6 +360,10 @@ export type Response =
       readonly ways: string | null;
       readonly words: readonly NextWord[];
     }
+  /** Null when the text has more anagrams than can be counted one by one. */
+  | { readonly k: 'under'; readonly id: number; readonly words: readonly UnderWord[] | null }
+  | { readonly k: 'places'; readonly id: number; readonly rows: readonly (readonly string[])[] }
+  | { readonly k: 'place'; readonly id: number; readonly at: string | null; readonly path: readonly number[] }
   | { readonly k: 'spellings'; readonly id: number; readonly words: readonly string[] }
   | {
       readonly k: 'lookup';

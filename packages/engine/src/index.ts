@@ -12,6 +12,7 @@ import type {
   DictForm,
   ErrorCode,
   NextWord,
+  UnderWord,
   Query,
   Request,
   Response,
@@ -265,6 +266,22 @@ export class ArsMagnaClient {
     return (await this.#ask<{ rows: string[][] }>((id) => ({ k: 'finish', id, query, limit }))).rows;
   }
 
+  /** The words filed next under a beginning, in the dictionary's order; null when the text has too many anagrams to file. */
+  async under(query: Query, path: readonly number[]): Promise<readonly UnderWord[] | null> {
+    return (await this.#ask<{ words: readonly UnderWord[] | null }>((id) => ({ k: 'under', id, query, path }))).words;
+  }
+
+  /** The answers at some places of the full list. */
+  async places(query: Query, at: readonly bigint[]): Promise<readonly (readonly string[])[]> {
+    return (await this.#ask<{ rows: readonly (readonly string[])[] }>((id) => ({ k: 'places', id, query, at: at.map(String) }))).rows;
+  }
+
+  /** Where an answer is filed: its place in the full list, and the words that lead to it. Null when it is not one. */
+  async place(query: Query, words: readonly string[]): Promise<{ at: bigint; path: readonly number[] } | null> {
+    const found = await this.#ask<{ at: string | null; path: readonly number[] }>((id) => ({ k: 'place', id, query, words }));
+    return found.at === null ? null : { at: BigInt(found.at), path: found.path };
+  }
+
   /** Every spelling of the anagram class `word` belongs to. */
   spellings(word: string, tier: Tier): Promise<string[]> {
     return this.#ask<string[]>((id) => ({ k: 'spellings', id, word, tier }));
@@ -379,6 +396,7 @@ export class ArsMagnaClient {
       else if (message.k === 'count')
         oneShot.resolve({ total: message.total, textLeftOut: message.textLeftOut, unused: message.unused } as never);
       else if (message.k === 'zipf') oneShot.resolve(message.zipf as never);
+      else if (message.k === 'under' || message.k === 'places' || message.k === 'place') oneShot.resolve(message as never);
       else if (message.k === 'next') oneShot.resolve({ ways: message.ways, words: message.words } as never);
       else if (message.k === 'batch') oneShot.resolve((message.rows[0] ?? null) as never);
       else if (message.k === 'collected')

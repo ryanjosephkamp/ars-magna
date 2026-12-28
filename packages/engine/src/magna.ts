@@ -501,6 +501,34 @@ export class Question {
     } finally { m.x.from_all!(); }
   }
 
+  /**
+   * What the full list has under a beginning: every word that can come next, in the list's own order, with the place its
+   * answers start at and how many they are. Null when nothing is filed that way or the count is not exact.
+   */
+  under(ids: readonly number[]): { id: number; at: bigint; ways: bigint }[] | null {
+    const m = this.#m;
+    if (this.count?.kind !== 'exact' || this.left === 0 || !this.file()) return null;
+    m.x.from_all!();
+    const row = ids.map((id) => m.itemOfSet(id));
+    if (row.some((i) => i < 0)) return null;
+    m.u32(m.x.row!(), 256).set(row);
+    const room = 1 << 16;
+    const buffer = m.x.walk_room!(room);
+    const n = m.x.under!(row.length, buffer, room);
+    if (n === 0xffffffff || n < 0) return null;
+    let at = m.wideAt(m.x.arg!());
+    const seen = m.u32(buffer, n * 5).slice();
+    const own = this.#ownAt;
+    const out: { id: number; at: bigint; ways: bigint }[] = [];
+    for (let i = 0; i < n * 5; i += 5) {
+      const all = BigInt(seen[i + 1]!) | (BigInt(seen[i + 2]!) << 32n) | (BigInt(seen[i + 3]!) << 64n) | (BigInt(seen[i + 4]!) << 96n);
+      const mine = own !== null && own >= at && own < at + all ? 1n : 0n;
+      if (all > mine) out.push({ id: m.x.item_id!(seen[i]!), at: own !== null && at > own ? at - 1n : at, ways: all - mine });
+      at += all;
+    }
+    return out;
+  }
+
   /** Whether the engine holds this question, counted, so that answers can be looked up by place. */
   get held(): boolean { return this.left === 0 || (this.#m.holds(this) && this.counted); }
 

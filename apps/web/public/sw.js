@@ -35,7 +35,7 @@
 const CACHE = 'ars-magna-v4';
 const SHELL = '/index.html';
 /** Every page beside the search, as `src/pages.ts` lists them. */
-const PAGES = ['hits', 'build', 'how', 'rooms', 'strands', 'atlas', 'sealed', 'turnabout', 'sonnet'];
+const PAGES = ['hits', 'build', 'how', 'rooms', 'strands', 'atlas', 'sealed', 'turnabout', 'sonnet', 'every', 'engine'];
 
 /**
  * The shell a navigation's own response is, or null when it is some other
