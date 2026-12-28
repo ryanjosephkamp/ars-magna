@@ -43,4 +43,6 @@ it('says sizes the way people do', () => {
   expect(covers(260.8 * 3)).toBe('a tennis court 3 times over');
   expect(reading(60n * 3n)).toBe('3 minutes');
   expect(reading(31556952n)).toBe('1 year');
+  expect(reading(31556952n * 683n * 10n ** 6n)).toBe('683 million years');
+  expect(reading(31556952n * 893n * 10n ** 15n)).toBe('893 quadrillion years');
 });

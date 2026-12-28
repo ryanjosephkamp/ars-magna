@@ -158,7 +158,10 @@ export function reading(total: bigint): string {
   if (s < 86400) return n(s / 3600, 'hour');
   if (s < 86400 * 365) return n(s / 86400, 'day');
   const years = s / 31556952;
-  if (years >= 1e9) return `${+(years / 1e9).toPrecision(3)} billion years`;
-  if (years >= 1e6) return `${+(years / 1e6).toPrecision(3)} million years`;
+  const names = ['million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion'];
+  if (years >= 1e6) {
+    const k = Math.min(names.length, Math.floor(Math.log10(years * 1.0000001) / 3) - 1);
+    return `${(+(years / 1000 ** (k + 1)).toPrecision(3)).toLocaleString('en-US')} ${names[k - 1]!} years`;
+  }
   return n(years, 'year');
 }

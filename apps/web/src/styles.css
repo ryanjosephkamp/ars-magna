@@ -236,7 +236,7 @@
 .turn-range {
   appearance: none;
   height: 2.75rem;
-  background: linear-gradient(var(--color-rule-strong), var(--color-rule-strong)) center / 100% 1px no-repeat;
+  background: linear-gradient(oklch(0.2 0.012 285 / 0.28), oklch(0.2 0.012 285 / 0.28)) center / 100% 2px no-repeat;
   cursor: grab;
 }
 .turn-range::-webkit-slider-thumb {
