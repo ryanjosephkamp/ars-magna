@@ -19,7 +19,7 @@ import type { ClassName, Response as EngineResponse, RowTag, Tier } from './prot
 export { DEFS_DIR, DICT_DIR, REPO_ROOT, fileFetch } from './files.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const WASM_PATH = resolve(here, 'wasm/anagram_bg.wasm');
+const WASM_PATH = resolve(here, 'magna.wasm');
 
 class Port {
   messages: EngineResponse[] = [];
@@ -68,7 +68,7 @@ export class Engine {
 
   static async boot(): Promise<Engine> {
     if (!existsSync(WASM_PATH)) {
-      throw new Error(`no engine at ${WASM_PATH}\n  run \`pnpm wasm:build\` first`);
+      throw new Error(`no engine at ${WASM_PATH}\n  run \`pnpm engine:build\` first`);
     }
     if (!existsSync(resolve(DICT_DIR, 'manifest.json'))) {
       throw new Error(`no dictionary at ${DICT_DIR}\n  run \`pnpm dict:fetch && pnpm dict:build\` first`);

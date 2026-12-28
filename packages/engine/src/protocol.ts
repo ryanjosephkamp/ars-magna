@@ -158,6 +158,9 @@ export type SolveStats = {
   readonly elapsedMs: number;
 };
 
+/** A word that can go next, how many anagrams go on from it, and its price: how little known it is, from 0 up. */
+export type NextWord = { readonly word: string; readonly ways: string; readonly price: number };
+
 // ------------------------------------------------------------------ requests
 
 export type Request =
@@ -168,9 +171,8 @@ export type Request =
       readonly query: Query;
       readonly first: number;
       /**
-       * Search-effort ceiling in DFS nodes. Exists so a pathological input
-       * cannot hang the worker, and so the truncation path can be exercised
-       * by a test rather than taken on faith.
+       * How much counting may be done, in the same units as ever: 50 million
+       * is the default. Past it the total is an estimate.
        */
       readonly maxNodes?: number;
     }
@@ -197,6 +199,28 @@ export type Request =
       readonly limit: number;
     }
   | { readonly k: 'random'; readonly id: number; readonly index: string }
+  | {
+      /**
+       * Every word that can go next: the input is the letters still to use, and each word comes with how many ways there
+       * are to finish from it. A word no anagram goes on from is not among them.
+       */
+      readonly k: 'next';
+      readonly id: number;
+      readonly query: Query;
+      readonly limit: number;
+    }
+  | {
+      /** The answers of a query that read best, without touching the list the session is paging through. */
+      readonly k: 'finish';
+      readonly id: number;
+      readonly query: Query;
+      readonly limit: number;
+    }
+  | {
+      /** Drops the query being worked on. Nothing more is sent for it. */
+      readonly k: 'stop';
+      readonly id: number;
+    }
   | { readonly k: 'spellings'; readonly id: number; readonly word: string; readonly tier: Tier }
   | {
       /** Whether `word` is a word of `tier`, or a term of one of `classes` (none when absent). */
@@ -254,7 +278,7 @@ export type Response =
       /**
        * Decimal string, not a number: totals routinely exceed
        * `Number.MAX_SAFE_INTEGER`. A leading `>` marks a floor rather than an
-       * exact figure (the true total overflowed 128 bits).
+       * exact figure, and `~` an estimate to three figures: see `totalKind`.
        */
       readonly total: string;
       readonly candidates: number;
@@ -297,6 +321,18 @@ export type Response =
       readonly tags?: readonly (RowTag | null)[];
     }
   | { readonly k: 'solved'; readonly id: number; readonly stats: SolveStats }
+  | {
+      /** The worker has heard the query. It answers this at once, however busy it is with an earlier one. */
+      readonly k: 'heard';
+      readonly id: number;
+    }
+  | {
+      readonly k: 'next';
+      readonly id: number;
+      /** How many ways there are to finish in all, or null when they are too many to count. */
+      readonly ways: string | null;
+      readonly words: readonly NextWord[];
+    }
   | { readonly k: 'spellings'; readonly id: number; readonly words: readonly string[] }
   | {
       readonly k: 'lookup';
@@ -327,10 +363,32 @@ export type Response =
       readonly message: string;
     };
 
-/** `1234567` -> `1,234,567`; passes through a `>` prefix. */
+/**
+ * A total is a decimal string. As it stands it is exact; `>` before it marks a floor, and `~` an estimate, which is
+ * given to three figures. Longer texts than about 40 letters have more anagrams than can be counted one way or another
+ * in a second, and the page says which of the three it is showing.
+ */
+export type TotalKind = 'exact' | 'floor' | 'about';
+
+export function totalKind(total: string): TotalKind {
+  return total.startsWith('>') ? 'floor' : total.startsWith('~') ? 'about' : 'exact';
+}
+
+/** The figure alone, whatever kind of total it is. */
+export function totalDigits(total: string): string {
+  return total.replace(/^[>~]/, '');
+}
+
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** `1234567` -> `1,234,567`, `>250` -> `more than 250`, and `~2360…0` -> `about 2.36 × 10²⁰`. */
 export function formatCount(total: string): string {
-  const floor = total.startsWith('>');
-  const digits = floor ? total.slice(1) : total;
+  const digits = totalDigits(total);
+  const kind = totalKind(total);
+  if (kind === 'about' && digits.length > 15) {
+    const power = [...String(digits.length - 1)].map((d) => SUPERSCRIPT[Number(d)]).join('');
+    return `about ${digits[0]}.${digits.slice(1, 3)} × 10${power}`;
+  }
   const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return floor ? `more than ${grouped}` : grouped;
+  return kind === 'floor' ? `more than ${grouped}` : kind === 'about' ? `about ${grouped}` : grouped;
 }

@@ -103,6 +103,15 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1(ajv@8.20.0)
 
+  tools/reading:
+    devDependencies:
+      wordlist-english:
+        specifier: 1.2.1
+        version: 1.2.1
+      wordnet-db:
+        specifier: 3.1.14
+        version: 3.1.14
+
 packages:
 
   '@babel/code-frame@7.29.7':
@@ -1474,6 +1483,13 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
+  wordlist-english@1.2.1:
+    resolution: {integrity: sha512-vaiQQiu95UeON0WZFtiTrWfZmIiUd2rhrhMCBeEzwq3oTVzHCX8naGCqv/smSspE9kH2sN+E8lZyV0JZjqSzGw==}
+
+  wordnet-db@3.1.14:
+    resolution: {integrity: sha512-zVyFsvE+mq9MCmwXUWHIcpfbrHHClZWZiVOzKSxNJruIcFn2RbY55zkhiAMMxM8zCVSmtNiViq8FsAZSFpMYag==}
+    engines: {node: '>=0.6.0'}
+
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
@@ -2747,6 +2763,10 @@ snapshots:
     dependencies:
       siginfo: 2.0.0
       stackback: 0.0.2
+
+  wordlist-english@1.2.1: {}
+
+  wordnet-db@3.1.14: {}
 
   wrappy@1.0.2: {}
 

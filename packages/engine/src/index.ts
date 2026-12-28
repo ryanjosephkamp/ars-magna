@@ -11,6 +11,7 @@ import type {
   DictCounts,
   DictForm,
   ErrorCode,
+  NextWord,
   Query,
   Request,
   Response,
@@ -52,7 +53,7 @@ export { isRespacing, isTextItself, sameWords } from './identity.ts';
 
 export type SolveHandlers = {
   /**
-   * Exact total, ahead of any results. A `>` prefix means it is a floor.
+   * The total, ahead of any results: exact, or marked as a floor or an estimate (`totalKind`).
    * `textLeftOut` says the text's own row is not among them; `unused` names
    * the text's digits and symbols no term of the query uses, so a zero can
    * say why: see `count` in the protocol.
@@ -87,6 +88,9 @@ export type EngineStatus =
     }
   | { readonly state: 'failed'; readonly code: ErrorCode; readonly message: string };
 
+/** How long the worker may take to say it has heard a query before it is taken to be stuck. */
+const HEARD_WITHIN_MS = 5000;
+
 export class ArsMagnaClient {
   #worker: Worker;
   /** Makes a fresh worker, so a runaway search can be killed and replaced. */
@@ -96,10 +100,11 @@ export class ArsMagnaClient {
   #activeQuery = 0;
   /** The latest `count` asked for; an answer to any earlier one is dropped. */
   #activeCount = 0;
-  /** Counts asked for and not yet answered, superseded ones included: the worker runs each in turn. */
-  #counting = new Set<number>();
   /** The query the worker is busy with, or 0 once it has answered. */
   #inFlight = 0;
+  /** The latest query and its handlers, kept to be asked again if the worker does not answer. */
+  #latest: { request: Extract<Request, { k: 'solve' }>; handlers: SolveHandlers } | null = null;
+  #watch: ReturnType<typeof setTimeout> | null = null;
   /**
    * The offset of the page asked for and not yet answered, or -1. The list
    * asks for the next page on every frame it draws near its end, and a page
@@ -170,33 +175,38 @@ export class ArsMagnaClient {
    * Any earlier query's responses are discarded from this point on.
    */
   solve(query: Query, handlers: SolveHandlers, first = 200, maxNodes?: number): number {
-    // The search cannot be interrupted from inside: a query that is still
-    // running when the next one arrives would make the new one wait behind
-    // it, for minutes on a pasted sentence. So a busy worker is killed and
-    // replaced. The dictionary reloads from Cache Storage, which costs a few
-    // hundred milliseconds — only ever paid when the previous search had not
-    // finished within the typing debounce, which is exactly when it matters.
-    // A count still running (a filter's, which cannot be stopped either) makes
-    // the worker just as busy: the new search must not wait behind it.
-    if ((this.#inFlight !== 0 || this.#counting.size > 0) && this.#respawn) this.#restart();
-
+    // The worker looks up from a search many times a second, and leaves it off when it hears a newer one: it answers
+    // `heard` at once, however busy it is. One that does not is stuck, and is replaced.
     const id = this.#nextId++;
     this.#activeQuery = id;
     this.#inFlight = id;
     this.#pagePending = -1;
+    this.#handlers.clear();
     this.#handlers.set(id, handlers);
-    this.#send(maxNodes === undefined ? { k: 'solve', id, query, first } : { k: 'solve', id, query, first, maxNodes });
+    const request: Request = maxNodes === undefined ? { k: 'solve', id, query, first } : { k: 'solve', id, query, first, maxNodes };
+    this.#latest = { request, handlers };
+    this.#send(request);
+    if (this.#watch) clearTimeout(this.#watch);
+    this.#watch = this.#respawn ? setTimeout(() => this.#unheard(id), HEARD_WITHIN_MS) : null;
     return id;
   }
 
-  /**
-   * Stop the active query. Nothing more arrives for it, and a worker still
-   * busy with it is killed and replaced, as `solve` does for the query after
-   * it, since the search cannot be interrupted from inside. A query that has
-   * finished leaves its worker as it is.
-   */
+  /** The worker has not answered `heard` in time: a fresh one is asked the same query. */
+  #unheard(id: number): void {
+    this.#watch = null;
+    if (!this.#latest || this.#activeQuery !== id || !this.#respawn) return;
+    const { request, handlers } = this.#latest;
+    this.#restart();
+    this.#inFlight = id;
+    this.#handlers.set(id, handlers);
+    this.#send(request);
+  }
+
+  /** Stop the active query. Nothing more arrives for it, and the worker leaves it off. */
   cancel(): void {
-    if (this.#inFlight !== 0 && this.#respawn) this.#restart();
+    if (this.#watch) clearTimeout(this.#watch);
+    this.#watch = null;
+    if (this.#inFlight !== 0) this.#send({ k: 'stop', id: this.#nextId++ });
     this.#handlers.delete(this.#activeQuery);
     this.#activeQuery = 0;
     this.#inFlight = 0;
@@ -223,17 +233,12 @@ export class ArsMagnaClient {
    */
   async count(query: Query, maxNodes?: number): Promise<CountAnswer | null> {
     let asked = 0;
-    try {
-      const total = await this.#ask<CountAnswer>((id) => {
-        asked = id;
-        this.#activeCount = id;
-        this.#counting.add(id);
-        return maxNodes === undefined ? { k: 'count', id, query } : { k: 'count', id, query, maxNodes };
-      });
-      return asked === this.#activeCount ? total : null;
-    } finally {
-      this.#counting.delete(asked);
-    }
+    const total = await this.#ask<CountAnswer>((id) => {
+      asked = id;
+      this.#activeCount = id;
+      return maxNodes === undefined ? { k: 'count', id, query } : { k: 'count', id, query, maxNodes };
+    });
+    return asked === this.#activeCount ? total : null;
   }
 
   /** The solution at `index`, fetched by unranking rather than enumeration. */
@@ -248,6 +253,16 @@ export class ArsMagnaClient {
    */
   collect(limit: number): Promise<{ rows: string[][]; complete: boolean; tags?: (RowTag | null)[] }> {
     return this.#ask((id) => ({ k: 'collect', id, limit }));
+  }
+
+  /** Every word that can go next, where the query's input is the letters still to use. */
+  next(query: Query, limit = 400): Promise<{ ways: string | null; words: readonly NextWord[] }> {
+    return this.#ask((id) => ({ k: 'next', id, query, limit }));
+  }
+
+  /** The answers of a query that read best, without touching the list. */
+  async finish(query: Query, limit: number): Promise<string[][]> {
+    return (await this.#ask<{ rows: string[][] }>((id) => ({ k: 'finish', id, query, limit }))).rows;
   }
 
   /** Every spelling of the anagram class `word` belongs to. */
@@ -291,6 +306,7 @@ export class ArsMagnaClient {
   }
 
   terminate(): void {
+    if (this.#watch) clearTimeout(this.#watch);
     this.#worker.terminate();
   }
 
@@ -312,7 +328,6 @@ export class ArsMagnaClient {
     this.#handlers.clear();
     this.#inFlight = 0;
     this.#pagePending = -1;
-    this.#counting.clear();
 
     this.#worker = this.#respawn!();
     this.#worker.onmessage = (event: MessageEvent<Response>) => this.#receive(event.data);
@@ -364,6 +379,7 @@ export class ArsMagnaClient {
       else if (message.k === 'count')
         oneShot.resolve({ total: message.total, textLeftOut: message.textLeftOut, unused: message.unused } as never);
       else if (message.k === 'zipf') oneShot.resolve(message.zipf as never);
+      else if (message.k === 'next') oneShot.resolve({ ways: message.ways, words: message.words } as never);
       else if (message.k === 'batch') oneShot.resolve((message.rows[0] ?? null) as never);
       else if (message.k === 'collected')
         oneShot.resolve(
@@ -378,6 +394,14 @@ export class ArsMagnaClient {
       this.#setStatus({ state: 'ready', counts: message.counts, builtAt: message.builtAt, forms: message.forms, classes: message.classes });
       this.#readyResolve?.();
       this.#readyResolve = null;
+      return;
+    }
+
+    if (message.k === 'heard') {
+      if (message.id === this.#activeQuery && this.#watch) {
+        clearTimeout(this.#watch);
+        this.#watch = null;
+      }
       return;
     }
 

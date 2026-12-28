@@ -45,6 +45,12 @@
       "bytes": 92060,
       "brotliBytes": 33070,
       "sha256": "e2e3f4589aa4b896148edaab7a0ea35820116bdc1e76b5e6eded18eb1bbcab24"
+    },
+    "reading": {
+      "name": "reading.b20ebea02af0.bin",
+      "bytes": 1194813,
+      "brotliBytes": 304410,
+      "sha256": "b20ebea02af06b93160f51ca9a2946d775341d2f2cb8ff8de069e6c11972dcb4"
     }
   }
 }

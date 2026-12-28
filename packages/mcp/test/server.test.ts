@@ -15,7 +15,7 @@ import { DICT_DIR, REPO_ROOT } from '@ars-magna/engine/node';
 import { createServer } from '../src/server.ts';
 
 const built =
-  existsSync(resolve(REPO_ROOT, 'packages/engine/src/wasm/anagram_bg.wasm')) && existsSync(resolve(DICT_DIR, 'manifest.json'));
+  existsSync(resolve(REPO_ROOT, 'packages/engine/src/magna.wasm')) && existsSync(resolve(DICT_DIR, 'manifest.json'));
 
 type ToolResult = { content: { type: string; text?: string }[] };
 const parse = (result: unknown) => JSON.parse((result as ToolResult).content[0]!.text!) as Record<string, unknown>;

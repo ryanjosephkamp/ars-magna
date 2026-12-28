@@ -10,7 +10,7 @@ import { checkAnagram, sameLetters } from '../src/check.ts';
 import { REPO_ROOT } from '../src/schema.ts';
 
 const built =
-  existsSync(resolve(REPO_ROOT, 'packages/engine/src/wasm/anagram_bg.wasm')) &&
+  existsSync(resolve(REPO_ROOT, 'packages/engine/src/magna.wasm')) &&
   existsSync(resolve(REPO_ROOT, 'apps/web/public/dict/manifest.json'));
 
 describe('sameLetters', () => {

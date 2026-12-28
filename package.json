@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @ars-magna/web dev",
-    "build": "pnpm run wasm:build && pnpm --filter @ars-magna/web build",
+    "build": "pnpm --filter @ars-magna/web build",
     "preview": "pnpm --filter @ars-magna/web preview",
     "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p packages/engine && tsc --noEmit -p tools/dict-build && tsc --noEmit -p tools/hits && tsc --noEmit -p packages/mcp",
     "test": "vitest run",
@@ -54,6 +54,10 @@
     "promotions:apply": "pnpm --filter @ars-magna/hits run promotions:apply",
     "promotions:block": "pnpm --filter @ars-magna/hits run promotions:block",
     "votes:convert": "node --experimental-strip-types apps/web/scripts/convert-promotions.ts",
+    "engine:build": "sh engine/build.sh",
+    "engine:compare": "node --experimental-strip-types test/engine.mjs",
+    "engine:classics": "node --experimental-strip-types test/classics.mjs",
+    "reading:build": "node tools/reading/build.mjs",
     "wasm:build": "bash scripts/build-wasm.sh",
     "rust:test": "cargo test --workspace"
   },
