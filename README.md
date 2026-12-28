@@ -137,7 +137,7 @@ Both boxes live in the address (`/build#t=…&a=…`), so a check is a link. Eve
 
 `/rooms` leads to seven pages that each do one thing with anagrams:
 
-- `/every` prints all the anagrams of a text on one sheet, a slip for each, in dictionary order. Zooming goes from one slip to the whole sheet, which for a long text is wider than a country. Any anagram can be found on it, and any slip opened by its number. Links are `/every#t=…`, with `&f=…` for an anagram to go to.
+- `/every` prints all the anagrams of a text on one sheet, a slip for each, in dictionary order. Zooming goes from one slip to the whole sheet, which for “it was the best of times it was the worst of times” is about 2,600 miles on a side with slips of 2.5 by 0.5 inches. Any anagram can be found on it, and any slip opened by its number. Links are `/every#t=…`, with `&f=…` for an anagram to go to.
 - `/engine` shows how the search works on any text, a step at a time: the letters sorted, the dictionary cut to the words that fit, the table that counts the anagrams without listing them, a race between that and two slower ways, how any one is found by its number, and how the best are put first. Links are `/engine#t=…`.
 - `/strands` draws a text and its anagrams down the page, one strand to a letter, each crossing the others to where the next line needs it. Every crossing has a sound. Links are `/strands#t=…&a=…`.
 - `/turnabout` makes solid letters that say one thing from the front and its anagram from the side. The solid can be saved as an STL file for a 3D printer.
