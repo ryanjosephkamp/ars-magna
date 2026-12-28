@@ -133,7 +133,7 @@ export function Every() {
         if (!live) return;
         const total = level?.reduce((s, w) => s + BigInt(w.ways), 0n) ?? 0n;
         if (!level || total === 0n) {
-          const about = level ? '0' : (await client.count(query(text)).catch(() => ({ total: '' }))).total;
+          const about = level ? '0' : ((await client.count(query(text)).catch(() => null))?.total ?? '');
           if (!live) return;
           it.current.sheet = null;
           it.current.dirty = true;
