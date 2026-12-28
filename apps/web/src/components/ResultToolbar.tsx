@@ -71,8 +71,8 @@ export function ResultToolbar({
 
   return (
     <div className="border-b border-rule py-3">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6">
+        <div className="col-span-2 flex min-w-0 flex-1 flex-col gap-1.5">
           <label
             htmlFor={filterId}
             className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
@@ -91,8 +91,8 @@ export function ResultToolbar({
             placeholder="a word or phrase"
             autoComplete="off"
             spellCheck={false}
-            className="h-[34px] w-full max-w-56 rounded-[3px] border border-rule bg-surface px-2
-                       text-sm transition-colors duration-150 placeholder:text-ink-faint
+            className="h-11 w-full rounded-[3px] border border-rule bg-surface px-2 text-base sm:h-[34px] sm:max-w-56
+                       sm:text-sm transition-colors duration-150 placeholder:text-ink-faint
                        hover:border-rule-strong"
           />
         </div>
@@ -110,7 +110,7 @@ export function ResultToolbar({
             onChange={(event) =>
               isSortMode(event.target.value) && onSortChange(event.target.value)
             }
-            className="h-[34px] rounded-[3px] border border-rule bg-surface px-2 text-sm text-ink
+            className="h-11 w-full rounded-[3px] border border-rule bg-surface px-2 text-base text-ink sm:h-[34px] sm:w-auto sm:text-sm
                        transition-colors duration-150 hover:border-rule-strong"
           >
             {SORT_MODES.map((mode) => (
@@ -125,7 +125,7 @@ export function ResultToolbar({
           <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
             Export
           </span>
-          <div className="flex divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+          <div className="grid h-11 grid-cols-4 divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface sm:flex sm:h-[34px]">
             {FORMATS.map((format) => (
               <button
                 key={format}
@@ -133,7 +133,7 @@ export function ResultToolbar({
                 onClick={() => onExport(format)}
                 disabled={exporting !== null}
                 aria-label={`Export as ${format.toUpperCase()}`}
-                className="px-2.5 py-1.5 font-mono text-[11px] tracking-wide text-ink-soft
+                className="px-1 py-1.5 font-mono text-[11px] tracking-wide sm:px-2.5 text-ink-soft
                            uppercase transition-colors duration-150 hover:bg-accent-wash
                            hover:text-accent disabled:opacity-40"
               >
@@ -143,11 +143,11 @@ export function ResultToolbar({
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">Build</span>
+        <div className="col-span-2 flex flex-col gap-1.5">
+          <span className="hidden text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase sm:block">Build</span>
           <a
             href={buildHref(input, '', reading)}
-            className="h-[34px] rounded-[3px] border border-rule bg-surface px-2.5 py-1.5 text-sm text-ink-soft
+            className="grid h-11 place-items-center rounded-[3px] border border-rule bg-surface px-2.5 text-sm text-ink-soft sm:h-[34px]
                        transition-colors duration-150 hover:border-accent hover:bg-accent-wash hover:text-accent"
           >
             Build your own

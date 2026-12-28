@@ -2,14 +2,13 @@
  * Build's own number: how many anagrams the text has, counted in a worker of
  * its own and never for longer than the reader will wait.
  *
- * The engine counts in one uninterruptible call with a budget in search nodes,
- * and a node's cost grows with the text: about 50,000 a second on 25 letters,
- * 10,000 on 160. No budget is also a time limit, so the count climbs a ladder
- * of budgets, each four times the last. A rung that finishes exactly is the
- * answer; one that runs out of budget leaves a floor and the next rung starts.
- * When the time runs out mid-rung, the page shows the last floor and the
- * worker is killed. Pure apart from the timer, so the tests drive it with a
- * stand-in for the engine.
+ * The engine counts every anagram of a text of up to about 40 letters, and
+ * estimates past that, so one budget is enough: the steps are there for a
+ * caller that wants a floor early. A step that finishes exactly, or with an
+ * estimate, is the answer; one that runs out of budget leaves a floor and the
+ * next starts. When the time runs out mid-step, the page shows the last floor
+ * and the worker is stopped. Pure apart from the timer, so the tests drive it
+ * with a stand-in for the engine.
  *
  * The four dictionaries nest, each holding every anagram of the narrower
  * ones, so their figures do too: a wider dictionary never reads less than a
@@ -23,8 +22,8 @@ import { TIER_LABEL } from './analysis.ts';
 /** How long the page waits for the count, in milliseconds, from when it starts to when it gives up. */
 export const BUILD_COUNT_LIMIT_MS = 4_000;
 
-/** The node budget of each rung: 10,000, then four times the last, to the search's own 50,000,000. */
-export const COUNT_STEPS: readonly number[] = [10_000, 40_000, 160_000, 640_000, 2_560_000, 10_240_000, 50_000_000];
+/** The budget of each step: the search's own. */
+export const COUNT_STEPS: readonly number[] = [50_000_000];
 
 export type TextCount =
   /** No letters, so nothing to count. */
@@ -32,6 +31,8 @@ export type TextCount =
   | { readonly kind: 'counting' }
   /** Every anagram, counted. */
   | { readonly kind: 'exact'; readonly total: string }
+  /** An estimate, to three figures: digits only, no `~`. There are too many to count one way or another. */
+  | { readonly kind: 'about'; readonly total: string }
   /**
    * A bound, not the count: the time or the last budget ran out first. Digits
    * only, no `>`. `from` names a narrower dictionary whose figure this is,
@@ -57,6 +58,7 @@ export type TextCount =
  * anagram.
  */
 export function readTotal(total: string): TextCount {
+  if (total.startsWith('~')) return { kind: 'about', total: total.slice(1) };
   if (!total.startsWith('>')) return { kind: 'exact', total };
   const floor = total.slice(1);
   return /^0*$/.test(floor) ? { kind: 'too-long' } : { kind: 'floor', total: floor };
@@ -87,7 +89,7 @@ export async function climb(
     if (total === TIMED_OUT) return { count: best, timedOut: true };
     if (total === null) return { count: { kind: 'failed' }, timedOut: false };
     const read = readTotal(total);
-    if (read.kind === 'exact') return { count: read, timedOut: false };
+    if (read.kind === 'exact' || read.kind === 'about') return { count: read, timedOut: false };
     if (read.kind === 'floor') best = read;
   }
   return { count: best, timedOut: false };
@@ -107,6 +109,8 @@ export function countLine(count: TextCount, tier: Tier, limitMs = BUILD_COUNT_LI
       return 'Counting…';
     case 'exact':
       return `${formatCount(count.total)} in ${TIER_LABEL[tier]}`;
+    case 'about':
+      return `${formatCount(`~${count.total}`)} in ${TIER_LABEL[tier]}`;
     case 'floor':
       return `${count.inclusive ? 'at least' : 'more than'} ${formatCount(count.total)} in ${TIER_LABEL[tier]}`;
     case 'too-long': {
@@ -118,9 +122,9 @@ export function countLine(count: TextCount, tier: Tier, limitMs = BUILD_COUNT_LI
   }
 }
 
-/** The count as the exports carry it: the engine's form, `>` for a floor, or null when there is no figure. */
+/** The count as the exports carry it: the engine's form, `>` for a floor, `~` for an estimate, or null when there is no figure. */
 export function exportTotal(count: TextCount): string | null {
-  return count.kind === 'exact' ? count.total : count.kind === 'floor' ? `>${count.total}` : null;
+  return count.kind === 'exact' ? count.total : count.kind === 'about' ? `~${count.total}` : count.kind === 'floor' ? `>${count.total}` : null;
 }
 
 /** The four dictionaries in the order they are counted: the one chosen first, so its line fills first, then the rest narrowest first. */
@@ -224,6 +228,8 @@ export function tierLine(count: TextCount, same = false): string {
   switch (count.kind) {
     case 'exact':
       return same ? `${formatCount(count.total)} · adds none` : formatCount(count.total);
+    case 'about':
+      return formatCount(`~${count.total}`);
     case 'floor':
       return `${count.inclusive ? 'at least' : 'more than'} ${formatCount(count.total)}`;
     case 'too-long':

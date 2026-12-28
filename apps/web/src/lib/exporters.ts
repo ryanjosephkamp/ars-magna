@@ -11,7 +11,7 @@
  * pure data with no header. Its truncation is disclosed at the point of
  * download instead.
  */
-import { nonDefaultReading, type Query, type Tier } from '@ars-magna/engine';
+import { nonDefaultReading, totalDigits, totalKind, type Query, type Tier } from '@ars-magna/engine';
 import { TIERS } from '@ars-magna/engine';
 
 import {
@@ -68,7 +68,7 @@ export type ExportInput = {
 const SOURCE = 'https://huggingface.co/datasets/ryanjosephkamp/english-openlist';
 
 function isComplete({ total, rows }: ExportInput): boolean {
-  if (total.startsWith('>')) return false;
+  if (totalKind(total) !== 'exact') return false;
   return rows.length >= Number(total);
 }
 
@@ -80,8 +80,9 @@ function metadata(input: ExportInput) {
     // identifies the letter set — every anagram in the file shares it, and two
     // exports with the same value are answers to the same question.
     letters: [...letters].sort().join(''),
-    total: total.replace('>', ''),
-    totalIsFloor: total.startsWith('>'),
+    total: totalDigits(total),
+    totalIsFloor: totalKind(total) === 'floor',
+    ...(totalKind(total) === 'about' ? { totalIsEstimate: true } : {}),
     textLeftOut,
     exported: rows.length,
     complete: isComplete(input),
@@ -357,8 +358,9 @@ export function buildJson(report: BuildReport): string {
   return `${JSON.stringify(
     {
       ...rest,
-      total: report.total === null ? null : report.total.replace('>', ''),
-      totalIsFloor: report.total !== null && report.total.startsWith('>'),
+      total: report.total === null ? null : totalDigits(report.total),
+      totalIsFloor: report.total !== null && totalKind(report.total) === 'floor',
+      ...(report.total !== null && totalKind(report.total) === 'about' ? { totalIsEstimate: true } : {}),
       // `countedIn` names the dictionary whose count gave the figure: this one, or a narrower one whose
       // figure reached further, or stopped first so this one was not counted.
       byDictionary: Object.fromEntries(
@@ -370,8 +372,9 @@ export function buildJson(report: BuildReport): string {
             total === null
               ? null
               : {
-                  total: total.replace('>', ''),
-                  isFloor: total.startsWith('>'),
+                  total: totalDigits(total),
+                  isFloor: totalKind(total) === 'floor',
+                  ...(totalKind(total) === 'about' ? { isEstimate: true } : {}),
                   addsNone: addsNone(report.byDictionary, t),
                   countedIn: (count.kind === 'floor' ? count.from : undefined) ?? t,
                 },

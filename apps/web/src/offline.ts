@@ -10,20 +10,20 @@
  * all. The worker is a pure read-through cache; this is what puts things in it.
  */
 
+import { PAGES } from './pages.ts';
+
 /**
  * Where each page shell is fetched from: the address the site links to.
  * Cloudflare Pages answers `/hits.html` with a 308 redirect to `/hits` (and
  * `/index.html` with one to `/`), and a response that followed a redirect is
  * one the browser refuses to show for a navigation. Fetching the `.html`
- * names cached four redirected responses, so every page failed offline. Each
+ * names cached redirected responses, so every page failed offline. Each
  * shell is still stored under its `.html` name, which is what public/sw.js
  * looks up.
  */
 const SHELL_SOURCES: Readonly<Record<string, string>> = {
   '/index.html': '/',
-  '/hits.html': '/hits',
-  '/build.html': '/build',
-  '/how.html': '/how',
+  ...Object.fromEntries(PAGES.map((page) => [`/${page}.html`, `/${page}`])),
 };
 
 /**
@@ -45,7 +45,7 @@ export async function warmCache(): Promise<void> {
   if (!Array.isArray(files)) return;
 
   // The same cache the service worker reads; public/sw.js names it too.
-  const cache = await caches.open('ars-magna-v3');
+  const cache = await caches.open('ars-magna-v4');
   const missing = (
     await Promise.all(
       files.map(async (path) => {

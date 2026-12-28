@@ -37,10 +37,20 @@ describe('reading a rung', () => {
     expect(readTotal('115')).toEqual({ kind: 'exact', total: '115' });
     expect(readTotal('>39233467955')).toEqual({ kind: 'floor', total: '39233467955' });
     expect(readTotal('>0')).toEqual({ kind: 'too-long' });
+    expect(readTotal('~2360000')).toEqual({ kind: 'about', total: '2360000' });
   });
 });
 
 describe('climbing the ladder', () => {
+  const STEPS = [10_000, 40_000, 160_000, 640_000];
+
+  it('takes an estimate as an answer: a bigger budget would not count it either', async () => {
+    const c = clock();
+    const done = climb(async () => '~236000000000000000000', { wait: c.wait, steps: STEPS });
+    await c.advance(1);
+    expect(await done).toEqual({ count: { kind: 'about', total: '236000000000000000000' }, timedOut: false });
+  });
+
   it('answers a short text on the first rung', async () => {
     const c = clock();
     const e = engine(c, 1000, 30, '115', () => '0');
@@ -54,7 +64,7 @@ describe('climbing the ladder', () => {
     const c = clock();
     // 100,000 nodes needed at 50 a millisecond: rungs of 10,000 and 40,000 leave floors.
     const e = engine(c, 50, 100_000, '119160863553', (n) => String(n * 10));
-    const done = climb(e.ask, { wait: c.wait });
+    const done = climb(e.ask, { wait: c.wait, steps: STEPS });
     await c.advance(BUILD_COUNT_LIMIT_MS);
     expect(await done).toEqual({ count: { kind: 'exact', total: '119160863553' }, timedOut: false });
     expect(e.asked).toEqual([10_000, 40_000, 160_000]);
@@ -64,7 +74,7 @@ describe('climbing the ladder', () => {
     const c = clock();
     // 50 nodes a millisecond, never exact: 10,000 at 200 ms, 40,000 at 1 s, 160,000 would end at 4.2 s.
     const e = engine(c, 50, Number.MAX_SAFE_INTEGER, '0', (n) => String(n * 1000));
-    const done = climb(e.ask, { wait: c.wait });
+    const done = climb(e.ask, { wait: c.wait, steps: STEPS });
     await c.advance(BUILD_COUNT_LIMIT_MS);
     expect(await done).toEqual({ count: { kind: 'floor', total: '40000000' }, timedOut: true });
     expect(e.asked).toEqual([10_000, 40_000, 160_000]);

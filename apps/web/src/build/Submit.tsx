@@ -5,6 +5,7 @@ import { SECTIONS, type PublicHit } from '../hits/build.ts';
 import { submissionTier, wordRequestSentence, wordRequests, type StandingOf, type TierOf } from '../lib/checks.ts';
 import { ActionProblem, type Pass } from '../state/usePass.ts';
 import { useBlocked } from '../state/usePublishedHits.ts';
+import { ask, HAS_SERVER } from '../server.ts';
 import type { PromotionsBody } from '../votes/api.ts';
 import {
   CATEGORIES,
@@ -156,7 +157,7 @@ function Form({
   // what shows that a submission is still there after a reload.
   useEffect(() => {
     let live = true;
-    fetch(`/api/promotions?letters=${encodeURIComponent(sortedLetters(words.join('')))}&voter=${pass.voter}`, { cache: 'no-store' })
+    ask(`/api/promotions?letters=${encodeURIComponent(sortedLetters(words.join('')))}&voter=${pass.voter}`, { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<PromotionsBody>) : Promise.reject(new Error(String(r.status)))))
       .then((answer) => {
         if (live) setPromo({ count: answer.counts[key] ?? 0, mine: answer.mine.includes(key), open: answer.open });
@@ -198,7 +199,7 @@ function Form({
     try {
       const answer = await pass.send<{ key: string; on: boolean; count: number }>('/api/promote', payload);
       setPromo({ count: answer.count, mine: true, open: true });
-      setResult({ snapshot, ok: true, text: 'Submitted. It counts as your promotion of this anagram.' });
+      setResult({ snapshot, ok: true, text: HAS_SERVER ? 'Submitted. It counts as your promotion of this anagram.' : 'Kept in this browser. This preview sends nothing.' });
     } catch (error) {
       if (error instanceof ActionProblem && error.code === 'closed') setPromo((p) => (p ? { ...p, open: false } : p));
       setResult({ snapshot, ok: false, text: sentenceFor(error) });

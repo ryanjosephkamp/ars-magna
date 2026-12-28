@@ -19,12 +19,24 @@ import { hitOrderings } from '../src/lib/orderings.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(here, '../../..');
+const DATA = resolve(REPO_ROOT, 'data');
 const HITS_PATH = resolve(REPO_ROOT, 'data/hits.jsonl');
 const BLOCKS_PATH = resolve(REPO_ROOT, 'data/promotions/blocks.jsonl');
 const PUBLIC = resolve(here, '../public');
 const ORIGIN = process.env['SITE_ORIGIN'] ?? 'https://ars-magna.pages.dev';
 
+/** The last vote counts the repository holds, for a build without a server of its own (`src/server.ts`). */
+async function counts(): Promise<void> {
+  const dir = resolve(DATA, 'counts');
+  const day = (await readdir(dir)).filter((name) => /^\d{4}-\d\d-\d\d$/.test(name)).sort().at(-1);
+  if (!day) return;
+  const lines = (await readFile(resolve(dir, day, 'votes.jsonl'), 'utf8')).split('\n').filter((l) => l.trim().length > 0);
+  const votes = Object.fromEntries(lines.map((l) => JSON.parse(l) as { hit_id: string; count: number }).map((v) => [v.hit_id, v.count]));
+  await writeFile(resolve(PUBLIC, 'counts.json'), `${JSON.stringify({ date: day, votes })}\n`);
+}
+
 async function main(): Promise<void> {
+  await counts();
   const text = await readFile(HITS_PATH, 'utf8');
   const records = text
     .split('\n')

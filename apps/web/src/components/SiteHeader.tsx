@@ -1,3 +1,5 @@
+import { HAS_SERVER } from '../server.ts';
+
 /**
  * The row above every page: where you are, and where else you can go.
  *
@@ -11,23 +13,24 @@
  * fifty pixels reads as a mistake.
  */
 
-/** The four pages of the site, by the address each is served at. */
-export type Page = '/' | '/hits' | '/build' | '/how';
+/** The pages the header links to, by the address each is served at. A room is under Rooms. */
+export type Page = '/' | '/hits' | '/build' | '/rooms' | '/how';
 
 const LINKS: readonly { href: Page; label: string }[] = [
   { href: '/', label: 'Search' },
   { href: '/hits', label: 'Discover' },
   { href: '/build', label: 'Build' },
+  { href: '/rooms', label: 'Rooms' },
   { href: '/how', label: 'How it works' },
 ];
 
-export function SiteHeader({ page }: { page: Page }) {
+export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean }) {
   const wordmark = page !== '/';
 
   return (
     <header className="border-b border-rule print:hidden">
       <div
-        className={`mx-auto flex max-w-3xl flex-col gap-2 px-6 py-4 sm:flex-row sm:items-baseline ${
+        className={`mx-auto flex ${wide ? 'max-w-6xl' : 'max-w-3xl'} flex-col gap-1.5 px-6 py-4 sm:flex-row sm:items-baseline ${
           wordmark ? 'sm:justify-between' : 'sm:justify-end'
         }`}
       >
@@ -65,6 +68,11 @@ export function SiteHeader({ page }: { page: Page }) {
           </ul>
         </nav>
       </div>
+      {!HAS_SERVER && (
+        <p className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 pb-3 text-xs text-ink-faint`}>
+          A preview. Votes and promotions you make here stay in this browser.
+        </p>
+      )}
     </header>
   );
 }

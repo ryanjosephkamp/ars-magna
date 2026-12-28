@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 
 import { CHECK_TIMED_OUT, forgetPass, keepPass, keptPass, siteKeyFor, voterId, type KeyValue, type Pass as SignedPass } from '../votes/state.ts';
+import { ask, HAS_SERVER } from '../server.ts';
 import { turnstileToken } from '../votes/turnstile.ts';
 
 /**
@@ -50,7 +51,7 @@ function storage(kind: 'localStorage' | 'sessionStorage'): KeyValue | null {
 }
 
 function postJson(path: string, body: unknown): Promise<Response> {
-  return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return ask(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 /** The API's refusal, read once. */
@@ -74,6 +75,7 @@ export function usePass(): Pass {
   /** A pass for this visit: the one kept, or a new one after the check. Actions pressed while a check runs share it. */
   const getPass = useCallback(
     (fresh: boolean): Promise<string> => {
+      if (!HAS_SERVER) return Promise.resolve('');
       if (!fresh) {
         const kept = keptPass(session, Date.now());
         if (kept) return Promise.resolve(kept);

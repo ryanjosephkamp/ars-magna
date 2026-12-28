@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SELF, foldLetters, formatCount, fullReading, lettersOf, readItems, type Query } from '@ars-magna/engine';
+import { SELF, foldLetters, formatCount,
+  totalKind, fullReading, lettersOf, readItems, type Query } from '@ars-magna/engine';
 import { SearchField } from './components/SearchField.tsx';
 import { Controls } from './components/Controls.tsx';
 import { ResultList } from './components/ResultList.tsx';
@@ -352,7 +353,7 @@ export function App() {
     [input, total, query],
   );
 
-  const exactTotal = total.startsWith('>') ? null : Number(total);
+  const exactTotal = totalKind(total) === 'exact' ? Number(total) : null;
   const canLoadAll =
     exactTotal !== null && exactTotal > results.length && exactTotal <= EXPORT_LIMIT;
 
@@ -508,7 +509,7 @@ export function App() {
           <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">
             Ars Magna
           </h1>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-4 text-sm text-ink-soft">
             Every way your letters can spell something else.{' '}
             <span className="text-ink-faint">
               The name is an anagram of <i>Anagrams</i>, and Latin for “the great art.”
@@ -610,7 +611,7 @@ export function App() {
 
                 {countLine.kind === 'answered' && total !== '0' && (
                   <div className="flex items-baseline gap-5 text-sm">
-                    <JumpTo total={total} at={at} onResult={setSurprise} />
+                    {exactTotal !== null && <JumpTo total={total} at={at} onResult={setSurprise} />}
                     <TextButton onClick={() => void surpriseMe().then(setSurprise)}>
                       Surprise me
                     </TextButton>
@@ -624,13 +625,13 @@ export function App() {
                 )}
               </div>
 
-              {(results.truncated || (limited && total.startsWith('>'))) && (
+              {(results.truncated || (limited && totalKind(total) !== 'exact')) && (
                 <p className="border-b border-rule px-3 py-2.5 text-sm text-ink-soft">
-                  This search hit its time limit, so the count is a minimum and the list is
-                  incomplete.{' '}
+                  {totalKind(total) === 'about'
+                    ? 'That many can’t be counted one by one, so the number is an estimate, good to a few percent. The list is the ones found that read best, not all of them.'
+                    : 'There are more than could be counted here, so the number is a minimum. The list is the ones found that read best, not all of them.'}{' '}
                   <span className="text-ink-faint">
-                    Raising the minimum word length or lowering the maximum number of words will
-                    let it finish.
+                    A shorter text, up to about 40 letters, gets an exact count and every anagram.
                   </span>
                 </p>
               )}

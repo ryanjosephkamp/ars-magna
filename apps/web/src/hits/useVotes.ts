@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { VotesBody } from '../votes/api.ts';
 import { withCount, withVote, type Tally } from '../votes/state.ts';
+import { ask } from '../server.ts';
 import { ActionProblem, type Pass } from '../state/usePass.ts';
 
 /** `open`: votes load and count. `closed`: counts show, voting is paused. `unavailable`: the API did not answer, so nothing about votes shows. */
@@ -49,7 +50,7 @@ export function useVotes(pass: Pass, enabled = true): Votes {
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    fetch(`/api/votes?voter=${voter}`, { cache: 'no-store' })
+    ask(`/api/votes?voter=${voter}`, { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<VotesBody>) : Promise.reject(new Error(String(r.status)))))
       .then((body) => {
         if (!live) return;
