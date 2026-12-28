@@ -22,6 +22,10 @@ import { ResultToolbar } from './components/ResultToolbar.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
 import { Title } from './components/Title.tsx';
 import { SiteHeader } from './components/SiteHeader.tsx';
+import { foldText } from './lib/ledger.ts';
+import { Views, type View } from './components/Views.tsx';
+import { WordsView } from './components/WordsView.tsx';
+import { FiguresView } from './components/FiguresView.tsx';
 import { applyView, countLineOf, queryNotice, SEARCH_STOPPED, type SortMode } from './lib/resultView.ts';
 import { displayPhrase, displayWord, formsFrom } from './lib/forms.ts';
 import {
@@ -73,6 +77,8 @@ export function App() {
     return { ...splitQuery(query), kept: keptPhrases(window.location.hash, query.input, query.reading) };
   }, []);
   const [input, setInput] = useState(initial.input);
+  const [view, setView] = useState<View>('anagrams');
+  const list = useRef<HTMLElement>(null);
   const [filters, setFilters] = useState(initial.filters);
   // Which characters the reader has decided to read as themselves and as their
   // letters, and which not: only the ones they chose, so typing another text
@@ -526,6 +532,20 @@ export function App() {
           onRead={read}
         />
 
+        {/* On a phone the results start below the controls, so the count is said here too, and goes to them. */}
+        {engine.state === 'ready' && hasQuery && !queryError && !stopped && countLine.kind === 'answered' && total !== '0' && (
+          <button
+            type="button"
+            onClick={() => list.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+            className="raised mt-5 flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] px-4 text-left sm:hidden"
+          >
+            <span className="min-w-0 truncate text-[17px]">
+              <b className="font-bold text-accent">{formatCount(total)}</b> {total === '1' ? 'anagram' : 'anagrams'}
+            </span>
+            <span aria-hidden className="text-lg">↓</span>
+          </button>
+        )}
+
         <div className="mt-10">
           <Controls
             query={query}
@@ -542,7 +562,7 @@ export function App() {
           />
         </div>
 
-        <section className="mt-12" aria-label="Results">
+        <section ref={list} className="mt-12 scroll-mt-4" aria-label="Results">
           {engine.state === 'loading' && <Booting />}
 
           {engine.state === 'failed' && (
@@ -669,6 +689,19 @@ export function App() {
               {empty ? (
                 <NoResults letters={letters} tier={filters.tier} textLeftOut={textLeftOut} unused={unused} />
               ) : (
+                <Views view={view} onView={setView} />
+              )}
+              {!empty && view === 'words' && (
+                <WordsView
+                  query={query}
+                  total={total}
+                  own={textLeftOut ? input.split(/\s+/).map((word) => foldText(word).letters).filter(Boolean) : null}
+                  onOnly={(word) => { patch({ mustInclude: [...query.mustInclude, word] }); setView('anagrams'); }}
+                  onWithout={(word) => patch({ mustExclude: [...query.mustExclude, word] })}
+                />
+              )}
+              {!empty && view === 'figures' && <FiguresView query={query} total={total} onTier={(tier) => patch({ tier })} onText={setInput} />}
+              {!empty && view === 'anagrams' && (
                 <>
                   <ResultToolbar
                     filter={filter}

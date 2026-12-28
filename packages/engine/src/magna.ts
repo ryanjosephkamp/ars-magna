@@ -39,6 +39,8 @@ export type Best = { readonly ids: readonly number[]; readonly cost: number; rea
 export type OwnRow = { readonly ids: readonly number[]; readonly swap: { readonly at: number; readonly to: number } | null };
 
 export const NUMERALS_BIT = 1;
+/** The most places above the filled table that a count remembers, as a power of two: two million, or 64 MB. */
+const MEMORY = 21;
 
 export class QuestionError extends Error {}
 
@@ -377,19 +379,21 @@ export class Question {
       return (this.count = g > 0 && Number.isFinite(g) ? { kind: 'about', log10: g } : { kind: 'many' });
     };
     if (this.tooLong || x.plan!(1, points) > work) return about();
-    for (const wide of [0, 1]) {
-      if (wide) { this.#m.hold(this.#again()); x.plan!(1, points / 2); }
+    // First in 64 bits with a small memory for the top of the lattice, then with a larger one if that ran out of room, and
+    // in 128 bits if the count, or a part of it, does not fit in 64.
+    let wide = 0;
+    for (let bits = 18; bits <= MEMORY; ) {
+      if (wide || bits > 18) { this.#m.hold(this.#again()); x.plan!(1, wide ? points / 2 : points); }
       x.wide!(wide);
-      const axes = x.begin!(1, 18);
+      const axes = x.begin!(1, bits);
       if (axes < 0 || x.out_of_memory!()) return about();
       let all = 0;
       let done = 0;
       for (let i = 0; i < axes; i++) all += x.fills!(i);
       for (let i = 0; i < axes; i++) for (let j = 1, n = x.fills!(i); j <= n; j++) { x.fill_part!(i, 1, j); yield ++done / all; }
       const n = this.#m.wideAt(x.count!());
-      if (x.spilled!()) return about();
-      // A count that does not fit in 64 bits, or that the top of the lattice took close to it, is done again in 128.
-      if (!wide && x.overflowed!()) continue;
+      if (x.spilled!()) { bits += 3; continue; }
+      if (!wide && x.overflowed!()) { wide = 1; continue; }
       this.counted = true;
       return none(n);
     }

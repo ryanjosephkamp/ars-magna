@@ -32,6 +32,8 @@ export type Dictionary = {
   /** The words that can go next, and the best ways to finish: see the engine's client. */
   readonly next: ArsMagnaClient['next'];
   readonly finish: ArsMagnaClient['finish'];
+  /** Where an anagram is in the full list of them, and how many there are. */
+  readonly place: ArsMagnaClient['place'];
 };
 
 const NO_CLASS_COUNTS: Readonly<Partial<Record<ClassName, number>>> = {};
@@ -113,10 +115,12 @@ export function useDictionary(words: readonly string[]): Dictionary {
 
   const next = useCallback<ArsMagnaClient['next']>((query, limit) => clientRef.current?.next(query, limit) ?? Promise.reject(new Error('no dictionary yet')), []);
   const finish = useCallback<ArsMagnaClient['finish']>((query, limit) => clientRef.current?.finish(query, limit) ?? Promise.reject(new Error('no dictionary yet')), []);
+  const place = useCallback<ArsMagnaClient['place']>((query, words) => clientRef.current?.place(query, words) ?? Promise.reject(new Error('no dictionary yet')), []);
 
   return {
     next,
     finish,
+    place,
     status,
     tierOf,
     standingOf,

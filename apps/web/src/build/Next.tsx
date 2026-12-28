@@ -5,6 +5,8 @@ import { goOn } from '../lib/goOn.ts';
 import type { Dictionary } from '../state/useDictionary.ts';
 
 const FIRST = 18;
+const SORTS = { known: 'Best known', ways: 'Most ways to finish', long: 'Longest' } as const;
+const PICK = 'h-11 min-w-0 rounded-[10px] border border-rule bg-surface px-2 text-sm text-ink transition-colors duration-150 hover:border-rule-strong sm:h-9';
 const figures = (n: string) => BigInt(n).toLocaleString('en-US');
 
 /**
@@ -34,6 +36,8 @@ export function Next({
   const [ends, setEnds] = useState<{ key: string; rows: readonly (readonly string[])[] } | null>(null);
   const [looking, setLooking] = useState(false);
   const [shown, setShown] = useState(FIRST);
+  const [long, setLong] = useState(0);
+  const [sort, setSort] = useState<keyof typeof SORTS>('known');
   const { next, finish } = dictionary;
   const ready = dictionary.status.state === 'ready';
   const left = at?.left ?? '';
@@ -59,7 +63,11 @@ export function Next({
   }, [ready, left, query, key, next]);
 
   if (!at || left.length === 0 || !ready) return null;
-  const fits = (found?.words ?? []).filter((w) => w.word.startsWith(at.begun));
+  const begun = (found?.words ?? []).filter((w) => w.word.startsWith(at.begun));
+  const lengths = [...new Set(begun.map((w) => w.word.length))].sort((a, b) => a - b);
+  const fits = begun.filter((w) => long === 0 || w.word.length === long || !lengths.includes(long));
+  if (sort === 'long') fits.sort((a, b) => b.word.length - a.word.length);
+  else if (sort === 'ways' && found?.ways !== null) fits.sort((a, b) => { const d = BigInt(b.ways) - BigInt(a.ways); return d > 0n ? 1 : d < 0n ? -1 : 0; });
   const stale = found?.key !== key;
   const add = (words: readonly string[]) => onChange([...at.said, ...words].join(' '));
 
@@ -77,6 +85,17 @@ export function Next({
         <p className="text-sm text-ink-soft">
           {found.words.length > 0 ? `No word here starts with “${at.begun}”.` : found.ways === null ? 'There are too many letters left to say. Use some, and it will.' : 'These letters make no words of the dictionary you chose. Take a word back.'}
         </p>
+      )}
+      {begun.length > 8 && (
+        <div className="flex gap-2">
+          <select aria-label="Length" value={lengths.includes(long) ? long : 0} onChange={(e) => setLong(Number(e.target.value))} className={PICK}>
+            <option value={0}>Any length</option>
+            {lengths.map((n) => <option key={n} value={n}>{n} letters</option>)}
+          </select>
+          <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} className={PICK}>
+            {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((k) => <option key={k} value={k}>{SORTS[k]}</option>)}
+          </select>
+        </div>
       )}
       <ul className={`-mx-2 flex flex-wrap transition-opacity duration-150 ${stale ? 'opacity-50' : ''}`}>
         {fits.slice(0, shown).map(({ word, ways }) => (
@@ -105,7 +124,8 @@ export function Next({
           disabled={looking || (found !== null && !stale && found.ways === '0')}
           onClick={() => {
             setLooking(true);
-            finish(query, 6)
+            // Spaced out, so that letters that happen to stand as a word are not taken for the text itself and left out.
+            finish({ ...query, input: [...left].join(' ') }, 6)
               .then((rows) => latest.current === key && setEnds({ key, rows }))
               .catch(() => {})
               .finally(() => setLooking(false));

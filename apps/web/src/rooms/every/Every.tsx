@@ -11,6 +11,8 @@ const FIRST = 'it was the best of times it was the worst of times';
 const TRY = ['the meaning of life', 'once upon a time in the west', 'dormitory', FIRST];
 
 const readHash = () => new URLSearchParams(location.hash.slice(1)).get('t') ?? '';
+/** An anagram the address asks to be shown on the sheet. */
+const readFind = () => new URLSearchParams(location.hash.slice(1)).get('f') ?? '';
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z0-9$!@&]/g, '');
 const query = (text: string): Query => ({ ...DEFAULT_QUERY, input: text });
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +41,8 @@ export function Every() {
   const [caption, setCaption] = useState<string | null>(null);
   const [note, setNote] = useState<Note>({ at: '', wide: '', slide: 1 });
   const [mark, setMark] = useState<Block | null>(null);
-  const [wanted, setWanted] = useState('');
+  const [wanted, setWanted] = useState(readFind);
+  const sought = useRef(wanted);
   const [answer, setAnswer] = useState<string | null>(null);
   const [touring, setTouring] = useState(false);
 
@@ -150,6 +153,23 @@ export function Every() {
         settle(null);
         setAnswer(null);
         setSheet(made);
+        const looked = sought.current;
+        sought.current = '';
+        if (looked) {
+          const words = looked.toLowerCase().split(/\s+/).map(letters).filter(Boolean);
+          const place = await client.place(query(text), words).catch(() => null);
+          if (!live || it.current.sheet !== made) return;
+          it.current.view = it.current.home;
+          it.current.dirty = true;
+          if (place) {
+            const slip = await descend(client, made, place.path);
+            if (!live || it.current.sheet !== made) return;
+            slip.says = words;
+            settle(slip);
+            go(around(slip));
+          } else setAnswer('That anagram isn’t on this sheet. It uses the Standard dictionary.');
+          return;
+        }
         const said: string[][] = await client.finish(query(text), 1).catch(() => []);
         const row = said[0];
         const place = row && (await client.place(query(text), row).catch(() => null));
