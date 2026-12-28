@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@ars-magna/engine": "workspace:*",
-    "@fontsource-variable/literata": "^6.0.1",
+    "@fontsource-variable/archivo": "^6.0.1",
     "@tanstack/react-virtual": "^3.13.12",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

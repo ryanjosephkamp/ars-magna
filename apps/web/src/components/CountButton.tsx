@@ -35,7 +35,7 @@ export function CountButton({
       aria-busy={busy}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-[3px] border px-2 font-mono text-[11px] transition-colors duration-150 disabled:cursor-default disabled:opacity-60 ${fade} ${
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-[10px] border px-2 font-mono text-[12.5px] transition-colors duration-150 disabled:cursor-default disabled:opacity-60 ${fade} ${
         pressed ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-accent hover:text-accent'
       }`}
     >
@@ -53,7 +53,7 @@ export function CountButton({
 export function VoteButton({ hit, votes, reserve = false }: { hit: PublicHit; votes: Votes; reserve?: boolean }) {
   if (reserve && votes.status === 'loading') {
     return (
-      <span aria-hidden="true" className="invisible inline-flex min-h-7 items-center gap-1.5 rounded-[3px] border px-2 font-mono text-[11px]">
+      <span aria-hidden="true" className="invisible inline-flex min-h-7 items-center gap-1.5 rounded-[10px] border px-2 font-mono text-[12.5px]">
         Vote<span className="tabular-nums">0</span>
       </span>
     );

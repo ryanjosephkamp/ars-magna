@@ -26,16 +26,16 @@ export async function picture(words: readonly string[], line: readonly string[])
   page.drawImage(canvas, 0, 0);
   canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   page.scale(SCALE, SCALE);
-  await document.fonts.load('400 34px Literata');
+  await document.fonts.load('600 34px Archivo');
   page.fillStyle = '#1f1f1f';
   page.textBaseline = 'alphabetic';
   const said = `${words.join(' ')} — ${line.join(' ')}`;
   let size = 34;
-  do page.font = `400 ${size}px Literata, Georgia, serif`;
+  do page.font = `600 ${size}px Archivo, sans-serif`;
   while (page.measureText(said).width > W - 180 && --size > 14);
   page.fillText(said, 90, H - 96);
   page.fillStyle = '#6b6b6b';
-  page.font = '400 22px Literata, Georgia, serif';
+  page.font = '500 22px Archivo, sans-serif';
   page.fillText('Ars Magna', 90, H - 56);
   return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
 }

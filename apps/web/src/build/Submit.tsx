@@ -37,9 +37,9 @@ function sentenceFor(error: unknown): string {
   return error.serverMessage ?? GENERIC;
 }
 
-const LABEL = 'text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase';
+const LABEL = 'text-[13px] font-semibold text-ink-soft';
 const FIELD =
-  'w-full rounded-[3px] border border-rule bg-surface px-2 py-1.5 text-sm text-ink transition-colors duration-150 placeholder:text-ink-faint hover:border-rule-strong';
+  'w-full rounded-[10px] border border-rule bg-surface px-2 py-1.5 text-sm text-ink transition-colors duration-150 placeholder:text-ink-faint hover:border-rule-strong';
 
 type Props = {
   /** The text as typed. */
@@ -112,7 +112,7 @@ export function Submit({ text, reading, words, classes, letters, tierOf, standin
 
   return (
     <section aria-labelledby="submit-title" className="mt-14 border-t border-rule-strong pt-8 print:hidden">
-      <h2 id="submit-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+      <h2 id="submit-title" className="font-display text-3xl text-ink">
         Submit to Discover
       </h2>
       {body}
@@ -218,7 +218,7 @@ function Form({
         approve it. If yours is placed, what the input is and your credit may be shown with it.
       </p>
       {promo && promo.count > 0 && (
-        <p className="mt-3 font-mono text-[11px] text-ink-faint">
+        <p className="mt-3 font-mono text-[12.5px] text-ink-faint">
           {promo.count.toLocaleString('en-US')} {promo.count === 1 ? 'promotion' : 'promotions'} so far
         </p>
       )}
@@ -242,7 +242,7 @@ function Form({
             id={`${id}-category`}
             value={category}
             onChange={(event) => setCategory(event.target.value as Category)}
-            className="h-[34px] w-48 rounded-[3px] border border-rule bg-surface px-2 text-sm text-ink transition-colors duration-150 hover:border-rule-strong"
+            className="h-[34px] w-48 rounded-[10px] border border-rule bg-surface px-2 text-sm text-ink transition-colors duration-150 hover:border-rule-strong"
           >
             <option value="" disabled>
               Choose one
@@ -311,12 +311,12 @@ function Form({
             <button
               type="submit"
               disabled={sending || blocked !== null || aboutIssue !== null || done}
-              className="rounded-[3px] border border-accent bg-accent-wash px-4 py-1.5 text-sm font-medium text-accent transition-colors
+              className="rounded-[10px] border border-accent bg-accent-wash px-4 py-1.5 text-sm font-medium text-accent transition-colors
                          duration-150 hover:bg-accent hover:text-surface disabled:border-rule disabled:bg-surface disabled:text-ink-faint"
             >
               {sending ? 'Submitting…' : done ? 'Submitted' : 'Submit'}
             </button>
-            {blocked && <span className="font-mono text-[11px] text-ink-faint">{blocked}</span>}
+            {blocked && <span className="font-mono text-[12.5px] text-ink-faint">{blocked}</span>}
           </div>
         )}
 
@@ -346,7 +346,7 @@ function Field({
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={LABEL}>
-        {label} <span className="font-mono tracking-normal normal-case">optional</span>
+        {label} <span className="font-normal text-ink-faint">optional</span>
       </label>
       {children}
       <p id={`${id}-hint`} className={`text-xs ${problem ? 'text-accent' : 'text-ink-faint'}`}>

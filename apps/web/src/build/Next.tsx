@@ -68,7 +68,7 @@ export function Next({
       <h2 className={label}>
         What fits next{' '}
         {found && (
-          <span className="font-mono tracking-normal normal-case" aria-live="polite">
+          <span className="font-normal text-ink-faint" aria-live="polite">
             · {found.ways === null ? 'too many ways to finish to count' : found.ways === '0' ? 'no way to finish' : `${figures(found.ways)} ${found.ways === '1' ? 'way' : 'ways'} to finish`}
           </span>
         )}
@@ -86,10 +86,10 @@ export function Next({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => add([word, ''])}
               aria-label={`${word}, ${figures(ways)} ${ways === '1' ? 'way' : 'ways'} to finish`}
-              className="flex min-h-11 items-baseline gap-1.5 rounded-[2px] px-2 py-1.5 transition-colors duration-150 hover:bg-accent-wash hover:text-accent"
+              className="flex min-h-11 items-baseline gap-1.5 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-accent-wash hover:text-accent"
             >
               <span className="font-display text-xl text-ink">{word}</span>
-              <span className="font-mono text-[11px] text-ink-faint tabular-nums">{figures(ways)}</span>
+              <span className="font-mono text-[12.5px] text-ink-faint tabular-nums">{figures(ways)}</span>
             </button>
           </li>
         ))}

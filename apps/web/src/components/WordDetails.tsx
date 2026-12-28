@@ -84,7 +84,7 @@ export function WordDetails({ details }: { details: readonly WordDetail[] | null
               {termClass && (
                 <>
                   <p className="text-ink">
-                    <span className="font-mono text-[10px] tracking-wide text-ink-faint">
+                    <span className="font-mono text-[11.5px] tracking-wide text-ink-faint">
                       {CLASS_CHIP[termClass]}
                       {term?.tone === 'crude' ? ' · crude' : ''}
                     </span>
@@ -107,13 +107,13 @@ export function WordDetails({ details }: { details: readonly WordDetail[] | null
                 </>
               )}
               {/* A word the reader is shown with a character where its letter went. */}
-              {leetText !== undefined && <p className="font-mono text-[11px] text-ink-faint">{leetText}</p>}
+              {leetText !== undefined && <p className="font-mono text-[12.5px] text-ink-faint">{leetText}</p>}
               {/* The reading this anagram uses, where the dictionary's first
                   sense would not explain it. The dictionary keeps its own order
                   beneath: this is one hit's sense, not the word's. */}
               {reading !== undefined && (
                 <p className="text-ink">
-                  <span className="font-mono text-[10px] tracking-wide text-ink-faint">In this anagram</span> {reading}
+                  <span className="font-mono text-[11.5px] tracking-wide text-ink-faint">In this anagram</span> {reading}
                 </p>
               )}
               {info.senses.length > 0 ? (
@@ -124,7 +124,7 @@ export function WordDetails({ details }: { details: readonly WordDetail[] | null
                           `kind` is not one, so there is no chip to show. */}
                       {sense.pos.length > 0 && (
                         <>
-                          <span className="font-mono text-[10px] tracking-wide text-ink-faint">
+                          <span className="font-mono text-[11.5px] tracking-wide text-ink-faint">
                             {POS_LABEL[sense.pos] ?? sense.pos}
                           </span>{' '}
                         </>

@@ -25,14 +25,14 @@ import { Tray } from './Tray.tsx';
 
 const ISSUE_FORM = 'https://github.com/ryanjosephkamp/ars-magna/issues/new?template=submit-anagram.yml';
 
-const LABEL = 'text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase';
+const LABEL = 'text-[13px] font-semibold text-ink-soft';
 /** A read-back line under a box: what was typed, in type, where single letters can be marked. */
 const READ_BACK = 'font-display text-xl leading-snug break-words whitespace-pre-wrap text-ink-soft print:hidden';
 /** The letter the reader has selected, wherever it is marked: the accent, and an underline that does not depend on colour. */
 const MARKED = 'text-accent underline decoration-2 underline-offset-4';
 
 const BOX =
-  'font-display field-sizing-content min-h-[3.25rem] w-full resize-none border-0 border-b border-rule bg-transparent pb-2 text-3xl leading-tight tracking-tight text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-4xl';
+  'font-display field-sizing-content min-h-[3.25rem] w-full resize-none border-0 border-b border-rule bg-transparent pb-2 text-3xl leading-tight text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-4xl';
 
 /**
  * Build an anagram: type a text, see its letters, type an anagram of it and
@@ -212,7 +212,7 @@ export function BuildPage() {
       <SiteHeader page="/build" />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
         <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">Build an anagram</h1>
+          <h1 className="headline text-ink">Build an anagram</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft print:hidden">
             Type a text, then type an anagram of it. The page checks that every letter is used exactly once and that every
             word is in the dictionary you choose, and says which words can still go next.
@@ -254,7 +254,7 @@ export function BuildPage() {
 
         <section aria-labelledby={`${id}-letters`} className="mt-8 flex flex-col gap-1.5 print:hidden">
           <h2 id={`${id}-letters`} className={LABEL}>
-            Letters <span className="font-mono tracking-normal normal-case">· tap one to add it</span>
+            Letters <span className="font-normal text-ink-faint">· tap one to add it</span>
           </h2>
           <Tray tray={l.tray} selected={selected} onInsert={insert} />
         </section>
@@ -341,14 +341,14 @@ export function BuildPage() {
         <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-3 print:hidden">
           <div className="flex flex-col gap-1.5">
             <span className={LABEL}>Export</span>
-            <div className="flex divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+            <div className="flex divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface">
               {(['txt', 'json'] as const).map((format) => (
                 <button
                   key={format}
                   type="button"
                   onClick={() => exportAs(format)}
                   aria-label={`Export the analysis as ${format.toUpperCase()}`}
-                  className="px-2.5 py-1.5 font-mono text-[11px] tracking-wide text-ink-soft uppercase transition-colors
+                  className="px-2.5 py-1.5 font-mono text-[12.5px] font-semibold text-ink-soft transition-colors
                              duration-150 hover:bg-accent-wash hover:text-accent"
                 >
                   {format}

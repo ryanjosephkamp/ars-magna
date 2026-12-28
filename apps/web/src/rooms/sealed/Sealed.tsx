@@ -71,7 +71,7 @@ export function Sealed() {
             type="button"
             aria-pressed={cover.text === text}
             onClick={() => setText(cover.text)}
-            className={`min-h-11 rounded-[3px] border px-3 py-1.5 text-sm transition-colors duration-150 ${cover.text === text ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}
+            className={`min-h-11 rounded-[10px] border px-3 py-1.5 text-sm transition-colors duration-150 ${cover.text === text ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}
           >
             {cover.name}
           </button>
@@ -85,7 +85,7 @@ export function Sealed() {
       </div>
 
       <div className="mt-9 border-t border-rule pt-5" aria-live="polite">
-        <p className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">Send this</p>
+        <p className="text-[13px] font-semibold text-ink-soft">Send this</p>
         {seal.broken && <p className="mt-2 text-sm text-accent">The words did not arrive. Check the connection and reload.</p>}
         {seal.answer && refused(seal.answer) && <p className="mt-2 text-base text-ink-soft">{why(seal.answer, false)}</p>}
         {!seal.answer && !seal.broken && <p className="mt-2 text-base text-ink-faint">{seal.busy ? 'Numbering every anagram of it…' : 'Type a text and a message.'}</p>}
@@ -126,7 +126,7 @@ export function Sealed() {
         <TextLine label="Passphrase, if it has one" value={key} onChange={setKey} placeholder="None" size="text-xl/[1.4]" />
       </div>
       <div className="mt-9 border-t border-rule pt-5" aria-live="polite">
-        <p className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">It says</p>
+        <p className="text-[13px] font-semibold text-ink-soft">It says</p>
         {open.broken && <p className="mt-2 text-sm text-accent">The words did not arrive. Check the connection and reload.</p>}
         {open.answer && refused(open.answer) && <p className="mt-2 text-base text-ink-soft">{why(open.answer, true)}</p>}
         {!open.answer && !open.broken && <p className="mt-2 text-base text-ink-faint">{lines ? 'Finding their numbers…' : 'Nothing yet.'}</p>}
@@ -182,7 +182,7 @@ function Numbered({ lines }: { lines: readonly Line[] }) {
     <ol className="mt-1 space-y-4">
       {lines.map((line) => (
         <li key={line.words.join(' ')}>
-          <p className="font-display text-2xl/snug tracking-tight text-ink sm:text-3xl/snug">{line.words.join(' ')}</p>
+          <p className="font-display text-2xl/snug text-ink sm:text-3xl/snug">{line.words.join(' ')}</p>
           <p className="mt-0.5 text-xs text-ink-faint tabular-nums">
             Anagram {figures(line.place + 1n)} of {figures(line.count)}
           </p>
@@ -195,7 +195,7 @@ function Numbered({ lines }: { lines: readonly Line[] }) {
 function Area({ label, value, onChange, placeholder = 'Type a line or a few' }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">{label}</span>
+      <span className="text-[13px] font-semibold text-ink-soft">{label}</span>
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -205,7 +205,7 @@ function Area({ label, value, onChange, placeholder = 'Type a line or a few' }: 
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
-        className="font-display field-sizing-content block min-h-20 w-full resize-none border-0 border-b border-rule bg-transparent pb-1 text-xl/relaxed tracking-tight text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-2xl/relaxed"
+        className="font-display field-sizing-content block min-h-20 w-full resize-none border-0 border-b border-rule bg-transparent pb-1 text-xl/relaxed text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-2xl/relaxed"
       />
     </label>
   );

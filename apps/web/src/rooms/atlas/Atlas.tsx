@@ -82,7 +82,7 @@ export function Atlas() {
       <div id="atlas" className="mx-auto max-w-6xl scroll-mt-4 px-6 pt-8">
         <div role="tablist" aria-label="Ways in" className="grid grid-cols-2 gap-2 sm:flex">
           {VIEWS.map(([view, name]) => (
-            <button key={view} type="button" role="tab" aria-selected={place.view === view} onClick={() => go({ view })} className={`min-h-11 rounded-[3px] border px-5 py-2 text-sm whitespace-nowrap transition-colors duration-150 ${place.view === view ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}>
+            <button key={view} type="button" role="tab" aria-selected={place.view === view} onClick={() => go({ view })} className={`min-h-11 rounded-[10px] border px-5 py-2 text-sm whitespace-nowrap transition-colors duration-150 ${place.view === view ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}>
               {name}
             </button>
           ))}
@@ -120,7 +120,7 @@ export function Atlas() {
 const NONE: readonly string[] = [];
 
 function Label({ children }: { children: ReactNode }) {
-  return <h2 className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">{children}</h2>;
+  return <h2 className="text-[13px] font-semibold text-ink-soft">{children}</h2>;
 }
 
 function Word({ children, onPick, className = '' }: { children: string; onPick: (word: string) => void; className?: string }) {
@@ -168,7 +168,7 @@ function Entry({ found, onPick }: { found: Found; onPick: (word: string) => void
         {found.two.some((t) => t.clue) && <p className="mt-3 text-sm text-ink-soft">A word in red is one that WordNet uses to define “{found.text}”, or the other way around.</p>}
         <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
           {everyone > shown && <Press onClick={() => setShown(shown + 100)}>Show {Math.min(100, everyone - shown)} more</Press>}
-          <a href={`/#q=${encodeURIComponent(found.text)}`} className="inline-flex min-h-11 items-center justify-center rounded-[3px] border border-rule bg-surface px-4 py-2 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink">
+          <a href={`/#q=${encodeURIComponent(found.text)}`} className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 py-2 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink">
             Any number of words
           </a>
         </div>
@@ -295,12 +295,12 @@ function Rows({ state, table, onPick }: { state: ReturnType<typeof useAsk<'compo
   );
 }
 
-const FIELD = 'min-h-11 w-full rounded-[3px] border border-rule bg-surface px-3 text-base text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent';
+const FIELD = 'min-h-11 w-full rounded-[10px] border border-rule bg-surface px-3 text-base text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{label}</span>
       {children}
     </label>
   );
@@ -389,7 +389,7 @@ function Composer({ spec, onChange, onPick }: { spec: Spec; onChange: (change: P
         <Rows state={list} table={spec.table} onPick={onPick} />
         <details className="mt-8">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm text-ink-soft hover:text-ink">The same list from the dataset, in SQL</summary>
-          <pre className="mt-2 overflow-x-auto rounded-[3px] border border-rule bg-surface p-4 text-[13px]/relaxed text-ink">{sql({ ...spec, order })}</pre>
+          <pre className="mt-2 overflow-x-auto rounded-[10px] border border-rule bg-surface p-4 text-[13px]/relaxed text-ink">{sql({ ...spec, order })}</pre>
           <div className="mt-2">
             <Press onClick={() => void copy('sql', sql({ ...spec, order }))}>{copied === 'sql' ? 'Copied' : 'Copy the SQL'}</Press>
           </div>
@@ -425,7 +425,7 @@ function Way({ from, to, onChange, onPick }: { from: string; to: string; onChang
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {WAYS.map(([a, b]) => (
-          <button key={a} type="button" aria-pressed={a === from && b === to} onClick={() => onChange({ from: a, to: b }, false)} className={`font-display min-h-11 rounded-[3px] border px-3 py-1.5 text-base transition-colors duration-150 ${a === from && b === to ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}>
+          <button key={a} type="button" aria-pressed={a === from && b === to} onClick={() => onChange({ from: a, to: b }, false)} className={`font-display min-h-11 rounded-[10px] border px-3 py-1.5 text-base transition-colors duration-150 ${a === from && b === to ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}>
             {a} to {b}
           </button>
         ))}
@@ -446,7 +446,7 @@ function Way({ from, to, onChange, onPick }: { from: string; to: string; onChang
                     <span className="text-sm text-ink-soft tabular-nums">
                       {step && (step.out || step.in ? <>{step.out && <span>−{step.out} </span>}{step.in && <span className="text-accent">+{step.in}</span>}</> : 'shuffle')}
                     </span>
-                    <Word onPick={onPick} className="font-display text-3xl tracking-tight text-ink">{word}</Word>
+                    <Word onPick={onPick} className="font-display text-3xl text-ink">{word}</Word>
                   </li>
                 );
               })}

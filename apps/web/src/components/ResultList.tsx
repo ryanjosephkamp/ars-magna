@@ -397,7 +397,7 @@ function ResultRow({
           className="flex flex-1 items-baseline gap-3 py-3 text-left transition-colors duration-150
                      hover:bg-sunken focus-visible:bg-sunken"
         >
-          <span className="w-10 shrink-0 pl-1 font-mono text-[11px] text-ink-faint tabular-nums">
+          <span className="w-10 shrink-0 pl-1 font-mono text-[12.5px] text-ink-faint tabular-nums">
             {index + 1}
           </span>
           {/* A term that is not a word of the dictionary is underlined, dotted:
@@ -464,7 +464,7 @@ function ResultRow({
         <div className="settle space-y-4 pb-4 pl-14 text-sm">
           {orderCount > 1 && (
             <div>
-              <p className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-ink-faint uppercase">
+              <p className="mb-1.5 text-[13px] font-semibold text-ink-soft">
                 {orderCount === Infinity ? 'Many' : orderCount.toLocaleString()} orderings
                 {orders.length < orderCount && ` · first ${orders.length}`}
               </p>
@@ -492,7 +492,7 @@ function ResultRow({
           )}
 
           <div>
-            <p className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-ink-faint uppercase">
+            <p className="mb-1.5 text-[13px] font-semibold text-ink-soft">
               {rowClasses.length > 0 ? 'Words and terms' : 'Words'}
             </p>
             <WordDetails details={details} />
@@ -513,7 +513,7 @@ function PublishedAction({ discovery, votes }: { discovery: RowDiscovery; votes:
     <span className="inline-flex items-center gap-2">
       <a
         href={`/hits#${hit.slug}`}
-        className="font-mono text-[11px] text-ink-faint transition-colors duration-150 hover:text-accent"
+        className="font-mono text-[12.5px] text-ink-faint transition-colors duration-150 hover:text-accent"
       >
         {label}
         {respelled && <> · {hit.display}</>}
@@ -577,7 +577,7 @@ function RowLink({ label, href }: { label: string; href: string }) {
   return (
     <a
       href={href}
-      className="font-mono text-[11px] text-ink-faint transition-opacity duration-150 hover:text-accent
+      className="font-mono text-[12.5px] text-ink-faint transition-opacity duration-150 hover:text-accent
                  focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
     >
       {label}
@@ -598,7 +598,7 @@ function RowAction({
     <button
       type="button"
       onClick={onClick}
-      className={`font-mono text-[11px] transition-opacity duration-150 hover:text-accent
+      className={`font-mono text-[12.5px] transition-opacity duration-150 hover:text-accent
                   focus-visible:opacity-100 ${
                     active
                       ? 'text-accent opacity-100'

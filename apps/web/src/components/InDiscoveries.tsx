@@ -11,7 +11,7 @@ export function InDiscoveries({ sections, votes }: { sections: readonly Discover
   if (sections.length === 0) return null;
   return (
     <section aria-labelledby="in-discoveries-title" className="settle border-b border-rule py-4">
-      <h2 id="in-discoveries-title" className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+      <h2 id="in-discoveries-title" className="text-[13px] font-semibold text-ink-soft">
         Discover
       </h2>
       <ol className="mt-1 divide-y divide-rule">
@@ -26,7 +26,7 @@ export function InDiscoveries({ sections, votes }: { sections: readonly Discover
                     {hit.display}
                   </a>
                 </p>
-                <span className="flex shrink-0 items-center gap-3 font-mono text-[11px]">
+                <span className="flex shrink-0 items-center gap-3 font-mono text-[12.5px]">
                   <span className="text-ink-faint">{section.label}</span>
                   <VoteButton hit={hit} votes={votes} reserve />
                 </span>

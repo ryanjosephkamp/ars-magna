@@ -26,7 +26,7 @@ importers:
       '@ars-magna/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@fontsource-variable/literata':
+      '@fontsource-variable/archivo':
         specifier: ^6.0.1
         version: 6.0.1
       '@tanstack/react-virtual':
@@ -377,8 +377,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/literata@6.0.1':
-    resolution: {integrity: sha512-o0hn2H+rGdjZA6ynW99fGfvxlP3BxlXoQUy0xIVgCkSHPNSuU/jN+h67er5eYgQTI9Vxc6mB6UCvKt4C4/8+fA==}
+  '@fontsource-variable/archivo@6.0.1':
+    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
   '@hono/node-server@2.1.1':
     resolution: {integrity: sha512-ELuehkj5VCBdgEw9zs+ivkKwyzzUCSQuE96YmiPvn1ECBoZCczbFXJLeEGMTYjphP6gydh4pHMqEYPVMYUVgQg==}
@@ -1741,7 +1741,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/literata@6.0.1': {}
+  '@fontsource-variable/archivo@6.0.1': {}
 
   '@hono/node-server@2.1.1(hono@4.13.7)':
     dependencies:

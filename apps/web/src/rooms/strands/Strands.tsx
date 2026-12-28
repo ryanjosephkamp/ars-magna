@@ -363,7 +363,7 @@ export function Strands() {
             </Press>
             <a
               href={buildHref(text, phrase)}
-              className="inline-flex min-h-11 items-center justify-center rounded-[3px] border border-rule bg-surface px-4 py-2 text-sm text-ink-soft hover:border-rule-strong hover:text-ink"
+              className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 py-2 text-sm text-ink-soft hover:border-rule-strong hover:text-ink"
             >
               Build
             </a>

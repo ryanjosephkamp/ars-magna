@@ -123,7 +123,7 @@ export function Sonnet() {
 
         <article className={`@container mt-10 min-h-[30rem] transition-opacity duration-200 ${stale && poem.length > 0 ? 'opacity-40' : ''}`}>
           {poem.length > 0 && (
-            <h2 ref={head} className="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+            <h2 ref={head} className="font-display text-3xl text-ink sm:text-4xl">
               {of}
             </h2>
           )}
@@ -139,7 +139,7 @@ export function Sonnet() {
                         aria-expanded={open === at}
                         disabled={busy || stale}
                         onClick={() => setOpen(open === at ? null : at)}
-                        className={`-mx-2 block w-[calc(100%+1rem)] cursor-pointer rounded-[3px] px-2 py-[0.28em] text-left leading-[1.35] transition-colors duration-150 disabled:cursor-default ${open === at ? 'bg-accent-wash' : 'enabled:hover:bg-sunken'}`}
+                        className={`-mx-2 block w-[calc(100%+1rem)] cursor-pointer rounded-[10px] px-2 py-[0.28em] text-left leading-[1.35] transition-colors duration-150 disabled:cursor-default ${open === at ? 'bg-accent-wash' : 'enabled:hover:bg-sunken'}`}
                       >
                         <Moving text={line} title={of} color={color} wait={(s * 4 + l) * 45} source={head} />
                       </button>

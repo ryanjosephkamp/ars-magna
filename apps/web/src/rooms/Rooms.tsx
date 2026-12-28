@@ -8,8 +8,8 @@ function Door({ to, name, children, view, wide = false }: { to: string; name: st
   return (
     <li className={wide ? 'sm:col-span-2' : ''}>
       <a href={to} className="group block">
-        <div className={`overflow-hidden rounded-[3px] border border-rule bg-ground transition-colors duration-150 group-hover:border-rule-strong ${wide ? 'aspect-[37/16.5]' : 'aspect-[8/5]'}`}>{view}</div>
-        <h2 className="font-display mt-4 text-2xl tracking-tight text-ink transition-colors duration-150 group-hover:text-accent">{name}</h2>
+        <div className={`overflow-hidden rounded-[10px] border border-rule bg-ground transition-colors duration-150 group-hover:border-rule-strong ${wide ? 'aspect-[37/16.5]' : 'aspect-[8/5]'}`}>{view}</div>
+        <h2 className="font-display mt-4 text-2xl text-ink transition-colors duration-150 group-hover:text-accent">{name}</h2>
         <p className="mt-1 max-w-prose text-base text-ink-soft">{children}</p>
       </a>
     </li>

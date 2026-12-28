@@ -28,27 +28,23 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
   const wordmark = page !== '/';
 
   return (
-    <header className="border-b border-rule print:hidden">
+    <header className="print:hidden">
       <div
-        className={`mx-auto flex ${wide ? 'max-w-6xl' : 'max-w-3xl'} flex-col gap-1.5 px-6 py-4 sm:flex-row sm:items-baseline ${
+        className={`mx-auto flex ${wide ? 'max-w-6xl' : 'max-w-3xl'} flex-col gap-3 px-4 pt-4 pb-3 sm:flex-row sm:items-center sm:px-6 sm:pt-5 ${
           wordmark ? 'sm:justify-between' : 'sm:justify-end'
         }`}
       >
         {wordmark && (
           <a
             href="/"
-            className="font-display text-lg tracking-tight text-ink transition-colors duration-150
-                       hover:text-accent"
+            className="px-2 text-[22px] leading-none font-[760] tracking-[-0.045em] text-ink transition-colors duration-150 hover:text-accent sm:px-0"
           >
             Ars Magna
           </a>
         )}
 
         <nav aria-label="Pages">
-          {/* The negative margin pulls the first link back to the text edge, so
-              the row lines up with the page beneath it despite the padding that
-              gives each link a tap target. */}
-          <ul className="-mx-2 flex flex-wrap items-baseline">
+          <ul className="raised flex items-center justify-between gap-0.5 rounded-[14px] p-1 sm:justify-start">
             {LINKS.map((link) => {
               const current = link.href === page;
               return (
@@ -56,8 +52,8 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
                   <a
                     href={link.href}
                     aria-current={current ? 'page' : undefined}
-                    className={`block px-2 py-1 text-sm transition-colors duration-150 ${
-                      current ? 'text-accent' : 'text-ink-soft hover:text-accent'
+                    className={`flex min-h-10 items-center rounded-[10px] px-[clamp(0.5rem,2.6vw,0.9rem)] text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 ${
+                      current ? 'bg-ink text-white' : 'text-ink-soft hover:bg-sunken hover:text-ink'
                     }`}
                   >
                     {link.label}
@@ -69,7 +65,7 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
         </nav>
       </div>
       {!HAS_SERVER && (
-        <p className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 pb-3 text-xs text-ink-faint`}>
+        <p className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 pb-1 text-xs text-ink-faint`}>
           Preview: votes and promotions stay in this browser.
         </p>
       )}

@@ -102,7 +102,7 @@ export function Chart({ summary, word, near, onPick }: { summary: Summary; word:
     for (let n = 1; n <= LAST; n += 1) if (w > 700 || (n % 2 === 1 && n < LAST - 1) || n === LAST) c.fillText(n === LAST ? `${n}+` : String(n), 8 + ((n - 0.5) / LAST) * (w - 16), h - 6);
     const name = (i: number, strong: boolean) => {
       const text = placed.words[i]!;
-      c.font = `${strong ? 18 : 15}px Literata, Georgia, serif`;
+      c.font = `${strong ? 18 : 15}px Archivo, sans-serif`;
       const wide = c.measureText(text).width;
       const x = Math.max(wide / 2 + 6, Math.min(w - wide / 2 - 6, px(i)));
       const y = Math.max(20, py(i) - 10);

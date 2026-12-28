@@ -50,8 +50,8 @@ export function SearchField({ value, onChange, letters, skipped, items, leet, on
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          className="font-display w-full border-0 border-b border-rule bg-transparent pb-1.5 text-4xl/[1.4]
-                     tracking-tight text-ink outline-none transition-colors duration-150
+          className="font-display w-full border-0 border-b-2 border-ink bg-transparent pb-1 text-[2.5rem]/[1.3] font-semibold
+                     text-ink outline-none transition-colors duration-150
                      placeholder:text-ink-faint focus:border-accent sm:text-5xl/[1.4]"
         />
       </div>

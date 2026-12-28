@@ -17,14 +17,14 @@ export function HowItWorks() {
       <SiteHeader page="/how" />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
         <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">How it works</h1>
+          <h1 className="headline text-ink">How it works</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft">
             Discover lists anagrams that say something about the name, company, product, title, place or phrase their letters came from.
           </p>
         </header>
 
         <section aria-labelledby="sections-title" className="border-t border-rule-strong pt-8">
-          <h2 id="sections-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="sections-title" className="font-display text-3xl text-ink">
             Three sections
           </h2>
           <dl className="mt-4 divide-y divide-rule border-y border-rule">
@@ -40,7 +40,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="votes-title" className="mt-14">
-          <h2 id="votes-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="votes-title" className="font-display text-3xl text-ink">
             Votes
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -60,7 +60,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="promote-title" className="mt-14">
-          <h2 id="promote-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="promote-title" className="font-display text-3xl text-ink">
             Promote
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -79,7 +79,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="build-title" className="mt-14">
-          <h2 id="build-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="build-title" className="font-display text-3xl text-ink">
             Build
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -102,7 +102,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="check-title" className="mt-14">
-          <h2 id="check-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="check-title" className="font-display text-3xl text-ink">
             The check before voting
           </h2>
           <p className="mt-4 max-w-prose text-sm text-ink-soft">
@@ -113,7 +113,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="stored-title" className="mt-14">
-          <h2 id="stored-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="stored-title" className="font-display text-3xl text-ink">
             What is stored
           </h2>
           <ul className="mt-4 flex max-w-prose list-disc flex-col gap-2 pl-5 text-sm text-ink-soft marker:text-rule-strong">
@@ -143,7 +143,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="words-title" className="mt-14">
-          <h2 id="words-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="words-title" className="font-display text-3xl text-ink">
             The words
           </h2>
           <p className="mt-4 max-w-prose text-sm text-ink-soft">

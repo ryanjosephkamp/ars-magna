@@ -7,10 +7,10 @@ export async function picture(title: string, poem: readonly (readonly string[])[
   const side = 132;
   const canvas = document.createElement('canvas');
   const c = canvas.getContext('2d')!;
-  await Promise.all([document.fonts.load('56px Literata'), document.fonts.load('96px Literata')]);
+  await Promise.all([document.fonts.load('600 56px Archivo'), document.fonts.load('700 96px Archivo')]);
   const fits = (text: string, most: number) => {
     let size = most;
-    for (c.font = `${size}px Literata`; size > 20 && c.measureText(text).width > wide - 2 * side; c.font = `${size}px Literata`) size -= 1;
+    for (c.font = `600 ${size}px Archivo`; size > 20 && c.measureText(text).width > wide - 2 * side; c.font = `600 ${size}px Archivo`) size -= 1;
     return size;
   };
   const lines = poem.flat();
@@ -29,7 +29,7 @@ export async function picture(title: string, poem: readonly (readonly string[])[
     return `color-mix(in oklab, ${INKS[k]}, ${INKS[k + 1]} ${Math.round((t - k) * 100)}%)`;
   };
   const put = (text: string, size: number, y: number) => {
-    c.font = `${size}px Literata`;
+    c.font = `600 ${size}px Archivo`;
     const home = places(letters, text.normalize('NFD').replace(/[^a-z]/gi, ''));
     let k = 0;
     [...text].forEach((ch, i) => {

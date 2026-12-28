@@ -23,7 +23,7 @@ import { addsNone, countNotes, tierLine } from '../lib/textCount.ts';
 import { LetterMap } from './LetterMap.tsx';
 import type { TierCounts } from '../state/useTextCount.ts';
 
-const LABEL = 'text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase';
+const LABEL = 'text-[13px] font-semibold text-ink-soft';
 const FIGURE = 'font-mono text-[13px] tabular-nums text-ink';
 
 const number = (n: number) => n.toLocaleString('en-US');
@@ -121,7 +121,7 @@ function Bar({ length = 0, fill = '', tick = null, dot = null, edges = [] }: { l
       {edges.map((edge) => (
         <span key={edge} className="absolute -top-px h-2 w-px bg-rule-strong" style={{ left: `${edge * 100}%` }} />
       ))}
-      {length > 0 && <span className={`absolute inset-y-0 left-0 rounded-r-[2px] transition-colors duration-150 ${fill}`} style={{ width: `${length * 100}%` }} />}
+      {length > 0 && <span className={`absolute inset-y-0 left-0 rounded-r-md transition-colors duration-150 ${fill}`} style={{ width: `${length * 100}%` }} />}
       {tick !== null && (
         // Taller than the bar and ringed in the ground colour, so it reads over a bar of full ink.
         <span className="absolute -top-[3px] h-3 w-0.5 -translate-x-1/2 bg-ink-soft ring-1 ring-ground" style={{ left: `${Math.min(tick, 1) * 100}%` }} />
@@ -191,7 +191,7 @@ function LetterChart({
               event.preventDefault();
               event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[to]?.focus();
             }}
-            className={`group col-span-2 -ml-1 grid h-6 items-center gap-2 rounded-[2px] pl-1 text-left font-mono text-[11px] transition-colors duration-150 hover:bg-accent-wash sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
+            className={`group col-span-2 -ml-1 grid h-6 items-center gap-2 rounded-md pl-1 text-left font-mono text-[12.5px] transition-colors duration-150 hover:bg-accent-wash sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
             // The figure column holds the longest figure either chart can show, in the mono face's own characters.
             style={{ ...row(first + j), gridTemplateColumns: `1rem minmax(0, 1fr) ${chart.width}ch` }}
           >
@@ -231,7 +231,7 @@ function LengthChart({ index, title, lengths, first, className }: { index: 0 | 1
         return (
           <li
             key={r.length}
-            className={`col-span-2 grid h-6 items-center gap-2 font-mono text-[11px] sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
+            className={`col-span-2 grid h-6 items-center gap-2 font-mono text-[12.5px] sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
             style={{ ...row(first + j), gridTemplateColumns: `2ch minmax(0, 1fr) ${width}ch` }}
           >
             <span className="sr-only">{`${words(n)} of ${r.length} ${r.length === 1 ? 'letter' : 'letters'}`}</span>
@@ -257,7 +257,7 @@ function WordChart({ title, side, first, width, className }: { title: string; si
   const columns = { gridTemplateColumns: `${width}ch minmax(0, 1fr) 12ch` };
   if (!side.known) {
     return (
-      <p className={`col-span-2 mt-3 h-6 font-mono text-[11px] leading-6 text-ink-soft sm:col-span-1 ${className}`} style={row(first)}>
+      <p className={`col-span-2 mt-3 h-6 font-mono text-[12.5px] leading-6 text-ink-soft sm:col-span-1 ${className}`} style={row(first)}>
         Checking…
       </p>
     );
@@ -267,7 +267,7 @@ function WordChart({ title, side, first, width, className }: { title: string; si
       {side.commonness.map((w, j) => (
         <li
           key={w.word}
-          className={`col-span-2 grid min-h-6 items-center gap-2 font-mono text-[11px] sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
+          className={`col-span-2 grid min-h-6 items-center gap-2 font-mono text-[12.5px] sm:col-span-1 ${className} ${j === 0 ? 'mt-3' : ''}`}
           style={{ ...row(first + j), ...columns }}
         >
           <span className="break-all text-ink-soft">{w.word}</span>
@@ -275,7 +275,7 @@ function WordChart({ title, side, first, width, className }: { title: string; si
           <span className={`whitespace-nowrap ${w.band === 'unknown' ? 'text-ink-faint' : 'text-ink-soft'}`}>{BAND_LABEL[w.band]}</span>
         </li>
       ))}
-      <li aria-hidden="true" className={`col-span-2 grid h-5 items-start gap-2 font-mono text-[10px] text-ink-faint sm:col-span-1 ${className}`} style={{ ...row(first + side.commonness.length), ...columns }}>
+      <li aria-hidden="true" className={`col-span-2 grid h-5 items-start gap-2 font-mono text-[11.5px] text-ink-faint sm:col-span-1 ${className}`} style={{ ...row(first + side.commonness.length), ...columns }}>
         <span />
         <span className="flex justify-between">
           <span>rare</span>

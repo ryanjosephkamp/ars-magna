@@ -1,62 +1,64 @@
 @import 'tailwindcss';
 
-/* The display face, on every device: Literata, with its optical sizes, so a heading is drawn finer than a row. */
+/* One face for everything: Archivo, from narrow to wide and from light to black in one file. */
 @font-face {
-  font-family: 'Literata';
+  font-family: 'Archivo';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Literata';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('@fontsource-variable/literata/files/literata-latin-wght-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2');
 }
 
 /*
- * Ink on true white.
- *
- * Achromatic throughout (chroma 0) with one saturated accent. The warm
- * near-white that every other typographic tool reaches for is deliberately
- * avoided: this surface exists to be read for minutes at a time, and a tint
- * costs contrast for nothing. Colour appears only where it means something —
- * the result count, the active control, focus.
+ * Black ink and one red on warm paper. Controls are white, so what can be pressed stands off the page. The other colors
+ * are for things drawn from the letters themselves: blocks, strands, and charts.
  */
 @theme {
-  --font-display: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
-    serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem;
 
-  --color-ground: oklch(0.985 0 0);
+  --color-ground: oklch(0.965 0.009 88);
   --color-surface: oklch(1 0 0);
-  --color-sunken: oklch(0.962 0 0);
+  --color-sunken: oklch(0.935 0.012 88);
 
   /* 0.19 → ~16:1, 0.40 → ~7.4:1, 0.52 → ~4.6:1 on ground. Nothing below 0.52
      carries text; the faint ramp is for rules and disabled states only. */
-  --color-ink: oklch(0.19 0 0);
-  --color-ink-soft: oklch(0.4 0 0);
-  --color-ink-faint: oklch(0.52 0 0);
+  --color-ink: oklch(0.2 0.012 285);
+  --color-ink-soft: oklch(0.39 0.012 285);
+  --color-ink-faint: oklch(0.5 0.012 285);
 
-  --color-rule: oklch(0.915 0 0);
-  --color-rule-strong: oklch(0.82 0 0);
+  --color-rule: oklch(0.885 0.013 88);
+  --color-rule-strong: oklch(0.79 0.014 88);
 
-  --color-accent: oklch(0.52 0.19 27);
-  --color-accent-hover: oklch(0.45 0.19 27);
-  --color-accent-wash: oklch(0.965 0.018 27);
+  --color-accent: oklch(0.555 0.205 31);
+  --color-accent-hover: oklch(0.48 0.185 31);
+  --color-accent-wash: oklch(0.925 0.038 45);
 
   /* Build's letter charts: darkness carries a count, in the ink's own grey, so
      the accent stays free for the reader's selection. One use is step 1, the
      largest count step 5, full ink. Against the ground: 3.2, 5.2, 8.5, 13.0
      and 17.7 to 1, each a clear graphic mark; 0.11 or more apart in lightness. */
-  --color-count-1: oklch(0.64 0 0);
-  --color-count-2: oklch(0.525 0 0);
-  --color-count-3: oklch(0.41 0 0);
-  --color-count-4: oklch(0.3 0 0);
-  --color-count-5: oklch(0.19 0 0);
+  --color-count-1: oklch(0.63 0.012 285);
+  --color-count-2: oklch(0.525 0.012 285);
+  --color-count-3: oklch(0.41 0.012 285);
+  --color-count-4: oklch(0.3 0.012 285);
+  --color-count-5: oklch(0.2 0.012 285);
+
+  /* The flat colors, each dark or light enough to carry one of the two inks. */
+  --color-orange: oklch(0.67 0.205 38);
+  --color-blue: oklch(0.5 0.245 266);
+  --color-yellow: oklch(0.86 0.17 90);
+  --color-pink: oklch(0.79 0.125 355);
+  --color-green: oklch(0.38 0.085 158);
+  --color-lilac: oklch(0.79 0.09 295);
+  --color-sky: oklch(0.77 0.09 260);
+  --color-night: oklch(0.22 0.03 280);
+
+  --shadow-raised: 0 1px 2px oklch(0.2 0.02 285 / 0.08), 0 4px 14px oklch(0.2 0.02 285 / 0.06);
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -89,6 +91,7 @@
     background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 450;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -131,6 +134,29 @@
 }
 
 @layer components {
+  /* A page's name: as large as the phone is wide, and heavy enough to say where you are at a glance. */
+  .headline {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 15.5vw, 7.5rem);
+    font-weight: 760;
+    line-height: 0.88;
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  .font-display {
+    font-weight: 560;
+    letter-spacing: -0.022em;
+  }
+  h2.font-display {
+    font-weight: 700;
+    letter-spacing: -0.032em;
+  }
+
+  .raised {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+  }
   /* Results arrive in batches of a few hundred; a per-row entrance would be
      noise at that rate, so only the first paint of a new query is marked. */
   @keyframes settle {

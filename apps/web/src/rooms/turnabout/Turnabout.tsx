@@ -193,11 +193,11 @@ export function Turnabout() {
         </label>
         <div className="mt-1 grid grid-cols-2 gap-4">
           <button type="button" onClick={() => go(0)} className="min-h-11 text-left">
-            <span className="block text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">From the front</span>
+            <span className="block text-[13px] font-semibold text-ink-soft">From the front</span>
             <span className={`font-display text-lg/snug sm:text-xl ${turn < 0.5 ? 'text-accent' : 'text-ink-soft'}`}>{text}</span>
           </button>
           <button type="button" onClick={() => go(1)} className="min-h-11 text-right">
-            <span className="block text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">From the right</span>
+            <span className="block text-[13px] font-semibold text-ink-soft">From the right</span>
             <span className={`font-display text-lg/snug sm:text-xl ${turn >= 0.5 ? 'text-accent' : 'text-ink-soft'}`}>{other}</span>
           </button>
         </div>
@@ -254,7 +254,7 @@ const MULTI = { maxWords: 4 } as const;
 function Choices({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mt-6">
-      <p className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">{label}</p>
+      <p className="text-[13px] font-semibold text-ink-soft">{label}</p>
       <div className="mt-2 flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -266,7 +266,7 @@ function Chip({ children, onClick, on = false }: { children: React.ReactNode; on
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`font-display min-h-11 rounded-[3px] border px-3 py-1.5 text-base transition-colors duration-150 ${on ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}
+      className={`font-display min-h-11 rounded-[10px] border px-3 py-1.5 text-base transition-colors duration-150 ${on ? 'border-accent bg-accent-wash text-accent' : 'border-rule bg-surface text-ink-soft hover:border-rule-strong hover:text-ink'}`}
     >
       {children}
     </button>

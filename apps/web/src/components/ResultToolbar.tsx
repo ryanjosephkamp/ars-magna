@@ -75,7 +75,7 @@ export function ResultToolbar({
         <div className="col-span-2 flex min-w-0 flex-1 flex-col gap-1.5">
           <label
             htmlFor={filterId}
-            className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
+            className="text-[13px] font-semibold text-ink-soft"
           >
             Filter
           </label>
@@ -91,7 +91,7 @@ export function ResultToolbar({
             placeholder="a word or phrase"
             autoComplete="off"
             spellCheck={false}
-            className="h-11 w-full rounded-[3px] border border-rule bg-surface px-2 text-base sm:h-[34px] sm:max-w-56
+            className="h-11 w-full rounded-[10px] border border-rule bg-surface px-2 text-base sm:h-[34px] sm:max-w-56
                        sm:text-sm transition-colors duration-150 placeholder:text-ink-faint
                        hover:border-rule-strong"
           />
@@ -100,7 +100,7 @@ export function ResultToolbar({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor={sortId}
-            className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
+            className="text-[13px] font-semibold text-ink-soft"
           >
             Sort
           </label>
@@ -110,7 +110,7 @@ export function ResultToolbar({
             onChange={(event) =>
               isSortMode(event.target.value) && onSortChange(event.target.value)
             }
-            className="h-11 w-full rounded-[3px] border border-rule bg-surface px-2 text-base text-ink sm:h-[34px] sm:w-auto sm:text-sm
+            className="h-11 w-full rounded-[10px] border border-rule bg-surface px-2 text-base text-ink sm:h-[34px] sm:w-auto sm:text-sm
                        transition-colors duration-150 hover:border-rule-strong"
           >
             {SORT_MODES.map((mode) => (
@@ -122,10 +122,10 @@ export function ResultToolbar({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+          <span className="text-[13px] font-semibold text-ink-soft">
             Export
           </span>
-          <div className="grid h-11 grid-cols-4 divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface sm:flex sm:h-[34px]">
+          <div className="grid h-11 grid-cols-4 divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface sm:flex sm:h-[34px]">
             {FORMATS.map((format) => (
               <button
                 key={format}
@@ -133,7 +133,7 @@ export function ResultToolbar({
                 onClick={() => onExport(format)}
                 disabled={exporting !== null}
                 aria-label={`Export as ${format.toUpperCase()}`}
-                className="px-1 py-1.5 font-mono text-[11px] tracking-wide sm:px-2.5 text-ink-soft
+                className="px-1 py-1.5 font-mono text-[12.5px] tracking-wide sm:px-2.5 text-ink-soft
                            uppercase transition-colors duration-150 hover:bg-accent-wash
                            hover:text-accent disabled:opacity-40"
               >
@@ -144,10 +144,10 @@ export function ResultToolbar({
         </div>
 
         <div className="col-span-2 flex flex-col gap-1.5">
-          <span className="hidden text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase sm:block">Build</span>
+          <span className="hidden text-[13px] font-semibold text-ink-soft sm:block">Build</span>
           <a
             href={buildHref(input, '', reading)}
-            className="grid h-11 place-items-center rounded-[3px] border border-rule bg-surface px-2.5 text-sm text-ink-soft sm:h-[34px]
+            className="grid h-11 place-items-center rounded-[10px] border border-rule bg-surface px-2.5 text-sm text-ink-soft sm:h-[34px]
                        transition-colors duration-150 hover:border-accent hover:bg-accent-wash hover:text-accent"
           >
             Build your own
@@ -155,7 +155,7 @@ export function ResultToolbar({
         </div>
       </div>
 
-      <p className="mt-2.5 font-mono text-[11px] text-ink-faint" aria-live="polite">
+      <p className="mt-2.5 font-mono text-[12.5px] text-ink-faint" aria-live="polite">
         {containing?.label ? (
           <>
             {containing.label}

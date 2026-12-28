@@ -33,7 +33,7 @@ export function ShareActions({ item, id, copied, onCopy }: Props) {
   const stateClass = (key: string) => (copied === key ? 'text-accent decoration-accent' : 'text-ink-soft');
 
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px]" aria-label="Share">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px]" aria-label="Share">
       <li>
         <a href={xPostUrl(post)} target="_blank" rel="noopener noreferrer" className={`${linkClass} text-ink-soft`}>
           Post on X

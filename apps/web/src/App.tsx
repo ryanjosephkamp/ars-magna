@@ -20,6 +20,7 @@ import { Definitions } from './lib/definitions.ts';
 import type { WordDetail } from './components/WordDetails.tsx';
 import { ResultToolbar } from './components/ResultToolbar.tsx';
 import { SiteFooter } from './components/SiteFooter.tsx';
+import { Title } from './components/Title.tsx';
 import { SiteHeader } from './components/SiteHeader.tsx';
 import { applyView, countLineOf, queryNotice, SEARCH_STOPPED, type SortMode } from './lib/resultView.ts';
 import { displayPhrase, displayWord, formsFrom } from './lib/forms.ts';
@@ -504,12 +505,10 @@ export function App() {
   return (
     <div className="min-h-dvh">
       <SiteHeader page="/" />
-      <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
-        <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">
-            Ars Magna
-          </h1>
-          <p className="mt-4 text-sm text-ink-soft">
+      <main className="mx-auto max-w-3xl px-6 pt-10 pb-24 sm:pt-16">
+        <header className="mb-10">
+          <Title show={input.trim() === ''} />
+          <p className="mt-5 max-w-[26rem] text-[17px]/[1.45] text-ink-soft">
             Every way your letters can spell something else.{' '}
             <span className="text-ink-faint">
               The name is an anagram of <i>Anagrams</i>, and Latin for “the great art.”
@@ -566,10 +565,10 @@ export function App() {
             <>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 border-b border-rule-strong pb-3">
                 {/* The line keeps the number's height while it waits, so the count arriving moves nothing. */}
-                <p aria-live="polite" className="min-h-9 text-ink">
+                <p aria-live="polite" className="min-h-12 text-ink">
                   {countLine.kind === 'answered' ? (
                     <>
-                      <span className="font-display text-3xl text-accent tabular-nums">
+                      <span className="font-display text-5xl font-bold tracking-[-0.045em] text-accent tabular-nums">
                         {formatCount(total)}
                       </span>{' '}
                       {/* What the number holds: words alone, or the classes and leet
@@ -741,7 +740,7 @@ function TextButton({
       onClick={onClick}
       className={`underline decoration-rule-strong underline-offset-4 transition-colors
                   duration-150 hover:text-accent hover:decoration-accent ${
-                    small ? 'font-mono text-[11px]' : ''
+                    small ? 'font-mono text-[12.5px]' : ''
                   } ${active ? 'text-accent decoration-accent' : 'text-ink-soft'}`}
     >
       {children}
@@ -807,7 +806,7 @@ function Booting() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="h-4 animate-pulse rounded-[2px] bg-sunken"
+          className="h-4 animate-pulse rounded-md bg-sunken"
           style={{ width: `${70 - i * 14}%`, animationDelay: `${i * 90}ms` }}
         />
       ))}
