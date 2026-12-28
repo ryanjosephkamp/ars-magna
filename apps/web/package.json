@@ -15,16 +15,13 @@
     "@ars-magna/engine": "workspace:*",
     "@fontsource-variable/literata": "^6.0.1",
     "@tanstack/react-virtual": "^3.13.12",
-    "opentype.js": "^2.0.2",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "three": "^0.188.0"
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
-    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^5.0.2",
     "tailwindcss": "^4.1.13",
     "vite": "^7.1.5"

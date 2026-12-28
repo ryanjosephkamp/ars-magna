@@ -70,7 +70,7 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
       </div>
       {!HAS_SERVER && (
         <p className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 pb-3 text-xs text-ink-faint`}>
-          A preview. Votes and promotions you make here stay in this browser.
+          Preview: votes and promotions stay in this browser.
         </p>
       )}
     </header>
