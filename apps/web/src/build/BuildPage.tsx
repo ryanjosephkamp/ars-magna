@@ -19,6 +19,7 @@ import { usePass } from '../state/usePass.ts';
 import { usePublishedHits } from '../state/usePublishedHits.ts';
 import { useTextCounts } from '../state/useTextCount.ts';
 import { Analysis } from './Analysis.tsx';
+import { Next } from './Next.tsx';
 import { Submit } from './Submit.tsx';
 import { Tray } from './Tray.tsx';
 
@@ -214,7 +215,7 @@ export function BuildPage() {
           <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">Build an anagram</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft print:hidden">
             Type a text, then type an anagram of it. The page checks that every letter is used exactly once and that every
-            word is in the dictionary you choose.
+            word is in the dictionary you choose, and says which words can still go next.
           </p>
         </header>
 
@@ -303,6 +304,10 @@ export function BuildPage() {
             )}
           </p>
         </section>
+
+        {l.text.letters.length > 0 && !l.match && (
+          <Next letters={l.text.letters} anagram={anagram} tier={tier} classes={classes} dictionary={dictionary} label={LABEL} onChange={setAnagram} />
+        )}
 
         <section aria-label="Checks" className="mt-10 flex flex-col gap-5 border-t border-rule pt-6">
           <div className="flex flex-wrap items-end gap-x-8 gap-y-5 self-start print:hidden">

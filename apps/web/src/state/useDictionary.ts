@@ -29,6 +29,9 @@ export type Dictionary = {
   factsOf(word: string): WordFacts | undefined;
   /** How many terms the dictionary carries in each class, so the Terms control lists the ones it has. */
   termCounts: Readonly<Partial<Record<ClassName, number>>>;
+  /** The words that can go next, and the best ways to finish: see the engine's client. */
+  readonly next: ArsMagnaClient['next'];
+  readonly finish: ArsMagnaClient['finish'];
 };
 
 const NO_CLASS_COUNTS: Readonly<Partial<Record<ClassName, number>>> = {};
@@ -108,7 +111,12 @@ export function useDictionary(words: readonly string[]): Dictionary {
   }, [version]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
+  const next = useCallback<ArsMagnaClient['next']>((query, limit) => clientRef.current?.next(query, limit) ?? Promise.reject(new Error('no dictionary yet')), []);
+  const finish = useCallback<ArsMagnaClient['finish']>((query, limit) => clientRef.current?.finish(query, limit) ?? Promise.reject(new Error('no dictionary yet')), []);
+
   return {
+    next,
+    finish,
     status,
     tierOf,
     standingOf,
