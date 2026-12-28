@@ -1,7 +1,6 @@
 /** The lists the atlas can make: what they ask for, how they read in SQL, and the questions worth starting from. */
+import { ATLAS_DATASET } from '../../dataset.ts';
 import type { Question, Spec, Table } from './protocol.ts';
-
-export const DATASET = 'ryanjosephkamp/ars-magna-atlas';
 
 export const PLAIN: Spec = { table: 'two', min: 7, max: 12, has: '', starts: '', ends: '', using: '', common: true, uncut: true, clue: false, alone: false, order: 'best' };
 
@@ -15,7 +14,7 @@ export const TABLES: readonly { readonly table: Table; readonly name: string }[]
 const FILES: Record<Table, string> = { two: 'two-words', one: 'words', more: 'one-letter-more', words: 'words' };
 
 /** The query that makes the same list from the dataset, in DuckDB. */
-export function sql(spec: Spec, root = `hf://datasets/${DATASET}/data`): string {
+export function sql(spec: Spec, root = `hf://datasets/${ATLAS_DATASET.name}/data`): string {
   const file = `'${root}/${FILES[spec.table]}.parquet'`;
   const clean = (text: string) => text.replace(/[^a-z]/g, '');
   const on = (word: string) => {

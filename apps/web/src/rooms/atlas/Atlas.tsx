@@ -4,7 +4,8 @@ import { useCopy } from '../../lib/useCopy.ts';
 import { Press, Room, TextLine } from '../Room.tsx';
 import { handOver } from '../save.ts';
 import { Chart } from './Chart.tsx';
-import { csv, DATASET, PLAIN, QUESTIONS, sql, TABLES, WAYS, type Asked } from './lists.ts';
+import { ATLAS_DATASET } from '../../dataset.ts';
+import { csv, PLAIN, QUESTIONS, sql, TABLES, WAYS, type Asked } from './lists.ts';
 import type { Found, List, Order, Spec, Steps, Table } from './protocol.ts';
 import { ask, useAsk } from './useAtlas.ts';
 
@@ -383,12 +384,13 @@ function Composer({ spec, onChange, onPick }: { spec: Spec; onChange: (change: P
           <Press main disabled={n === 0 || saving} onClick={() => void save()}>{saving ? 'Writing…' : 'Save as CSV'}</Press>
           <Press onClick={() => void copy('link', location.href)}>{copied === 'link' ? 'Copied' : 'Copy link'}</Press>
         </div>
-        {n > MOST && <p className="text-sm text-ink-soft">The file holds the first {figures(MOST)}. The dataset has all of them.</p>}
+        {n > MOST && <p className="text-sm text-ink-soft">The file holds the first {figures(MOST)}.{ATLAS_DATASET.published && ' The dataset has all of them.'}</p>}
       </div>
       <div className="min-w-0">
         <Rows state={list} table={spec.table} onPick={onPick} />
         <details className="mt-8">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm text-ink-soft hover:text-ink">The same list from the dataset, in SQL</summary>
+          {!ATLAS_DATASET.published && <p className="text-sm text-ink-soft">It will run in DuckDB once the dataset is published.</p>}
           <pre className="mt-2 overflow-x-auto rounded-[10px] border border-rule bg-surface p-4 text-[13px]/relaxed text-ink">{sql({ ...spec, order })}</pre>
           <div className="mt-2">
             <Press onClick={() => void copy('sql', sql({ ...spec, order }))}>{copied === 'sql' ? 'Copied' : 'Copy the SQL'}</Press>
@@ -472,7 +474,21 @@ function About() {
         it kind: nothing was taken out for being rude.
       </p>
       <p>
-        The whole of it, 45 MB, is ready as a dataset under CC BY-SA 4.0, to be published as <span className="text-ink">{DATASET}</span> on Hugging Face. Everything on this page happens in your browser.
+        The whole of it, 45 MB, is a dataset under CC BY-SA 4.0
+        {ATLAS_DATASET.published ? (
+          <>
+            {', '}
+            <a href={ATLAS_DATASET.href} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent">
+              on Hugging Face
+            </a>
+            .
+          </>
+        ) : (
+          <>
+            , to be published as <span className="text-ink">{ATLAS_DATASET.name}</span> on Hugging Face.
+          </>
+        )}{' '}
+        Everything on this page happens in your browser.
       </p>
     </section>
   );

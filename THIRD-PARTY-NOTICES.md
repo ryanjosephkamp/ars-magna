@@ -116,7 +116,22 @@ The files in `apps/web/public/atlas-data/`, and the dataset `tools/atlas` makes,
 are offered under CC BY-SA 4.0. Every source and its notice is in
 [tools/atlas/templates/NOTICES.md](tools/atlas/templates/NOTICES.md).
 
-## Literata
+## Archivo
 
-The display type is Literata, Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata), under the
-SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+The typeface is Archivo, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), under the SIL
+Open Font License, Version 1.1 (https://openfontlicense.org).
+
+## State and country outlines
+
+The outlines on the sheet at `/every` (`apps/web/src/rooms/every/lands.json`) are made from us-atlas, Copyright 2013-2019 Michael
+Bostock, and read with topojson-client, Copyright 2012-2019 Michael Bostock. Both are under the ISC License:
+
+> Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
+> provided that the above copyright notice and this permission notice appear in all copies.
+>
+> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+> WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
+> CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+> NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+us-atlas is itself made from the cartographic boundary files of the U.S. Census Bureau, which are in the public domain.

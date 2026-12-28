@@ -1,11 +1,15 @@
 /// <reference lib="webworker" />
-import { loadMagna } from '@ars-magna/engine/core';
+import { loadMagna, readForms } from '@ars-magna/engine/core';
 import { finish, question, WEIGH, type Magna, type Question } from '@ars-magna/engine/magna';
 
+import { displayWord, formsFrom, NO_FORMS } from '../../lib/forms.ts';
 import { FITS, MANY, RARER, type Answer, type Job, type Reply, type Rung } from './protocol.ts';
 
 let loading: Promise<Magna> | null = null;
-const open = () => (loading ??= loadMagna('/dict').then((r) => r.engine));
+let forms = NO_FORMS;
+const open = () => (loading ??= loadMagna('/dict').then((r) => { forms = formsFrom(readForms(r.dict)); return r.engine; }));
+/** A word as people write it. */
+const say = (word: string) => displayWord(forms, word);
 
 let held: { text: string; q: Question } | null = null;
 function asked(m: Magna, text: string): Question {
@@ -52,15 +56,15 @@ function way(q: Question, at: bigint): { rungs: Rung[]; words: string[] } {
     const first = level[0]!.at;
     const all = level.reduce((s, w) => s + w.ways, 0n);
     const part = (n: bigint) => Number(((n - first) * 1_000_000_000n) / all) / 1e9;
-    rungs.push({ steps: level.map((w) => ({ word: q.word(w.id), from: part(w.at), to: part(w.at + w.ways) })), chosen, ways: String(all) });
+    rungs.push({ steps: level.map((w) => ({ word: say(q.word(w.id)), from: part(w.at), to: part(w.at + w.ways) })), chosen, ways: String(all) });
     path.push(level[chosen]!.id);
   }
-  return { rungs, words: q.order(path).map((id) => q.word(id)) };
+  return { rungs, words: q.order(path).map((id) => say(q.word(id))) };
 }
 
 async function answer(job: Job): Promise<Answer> {
   const m = await open();
-  if (job.k === 'word') return { k: 'word', word: m.word(m.book.alpha[job.at]!) };
+  if (job.k === 'word') return { k: 'word', word: say(m.word(m.book.alpha[job.at]!)) };
   const q = asked(m, job.text);
   if (job.k === 'read') {
     const letters = job.text.replace(/ /g, '');
@@ -77,7 +81,7 @@ async function answer(job: Job): Promise<Answer> {
   if (job.k === 'best') {
     const started = performance.now();
     const best = finish(q.best(8, WEIGH, () => performance.now() - started > 2500));
-    return { k: 'best', ms: performance.now() - started, best: best.map((b) => ({ words: b.ids.map((id) => q.word(id)), rare: Math.max(0, b.cost - WEIGH.read * b.read), odd: Math.max(0, WEIGH.read * b.read) })) };
+    return { k: 'best', ms: performance.now() - started, best: best.map((b) => ({ words: b.ids.map((id) => say(q.word(id))), rare: Math.max(0, b.cost - WEIGH.read * b.read), odd: Math.max(0, WEIGH.read * b.read) })) };
   }
   if (counted(q).kind !== 'exact') return { k: 'way', rungs: [], words: [] };
   return { k: 'way', ...way(q, BigInt(job.at)) };

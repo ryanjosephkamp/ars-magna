@@ -108,7 +108,7 @@ export function Chart({ summary, word, near, onPick }: { summary: Summary; word:
       const y = Math.max(20, py(i) - 10);
       c.lineWidth = 5;
       c.lineJoin = 'round';
-      c.strokeStyle = '#fbfbfb';
+      c.strokeStyle = '#f6f3ed';
       c.strokeText(text, x, y);
       c.fillStyle = strong ? '#b91f1f' : '#161616';
       c.fillText(text, x, y);

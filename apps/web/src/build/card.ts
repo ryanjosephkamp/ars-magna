@@ -11,7 +11,7 @@ export const CARDS = [
   { name: 'Green', ground: '#14523a', ink: '#ffffff', line: '#f49abb' },
   { name: 'Lilac', ground: '#b7a4f2', ink: '#17171c', line: '#ffffff' },
   { name: 'Black', ground: '#1b1b28', ink: '#ffffff', line: '#f0552b' },
-  { name: 'Paper', ground: '#f6f3ec', ink: '#17171c', line: '#f0552b' },
+  { name: 'Paper', ground: '#f6f3ed', ink: '#17171c', line: '#f0552b' },
 ] as const;
 export const CARD = { width: 1600, height: 2000 } as const;
 

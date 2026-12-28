@@ -522,7 +522,7 @@ export function Engine() {
         {failed && <p role="alert" className="text-[15px] text-accent">The dictionary didn’t load. Check the connection and type again.</p>}
       </div>
 
-      <Band className="bg-yellow text-ink" title="Order doesn’t matter" demo={<Letters key={now} text={now} other={best?.best[0]?.words.join(' ') ?? null} />}>
+      <Band className="bg-yellow text-ink" title="Order doesn’t matter" demo={<Letters key={now} text={now} other={best?.best[0]?.words.join(' ').replace(/'/g, '') ?? null} />}>
         <p>Sort the letters of a text and of its anagram, and you get the same row. So the engine forgets the order and keeps one thing: how many of each letter there are.</p>
       </Band>
 

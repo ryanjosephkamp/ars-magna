@@ -20,7 +20,7 @@ export async function picture(title: string, poem: readonly (readonly string[])[
   const high = Math.round(side + head * 1.2 + step * 0.9 + lines.length * step + (poem.length - 1) * step * 0.6 + side * 1.1);
   canvas.width = wide;
   canvas.height = high;
-  c.fillStyle = '#fbfbfb';
+  c.fillStyle = '#f6f3ed';
   c.fillRect(0, 0, wide, high);
   const letters = title.normalize('NFD').replace(/[^a-z]/gi, '');
   const color = (i: number) => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DEFAULT_QUERY, type ArsMagnaClient, type Query } from '@ars-magna/engine';
 
+import { displayWord, formsIn } from '../../lib/forms.ts';
 import { buildHref } from '../../lib/urlState.ts';
 import { useClient } from '../useClient.ts';
 import { glyphs } from './glyphs.ts';
@@ -35,6 +36,7 @@ async function descend(client: ArsMagnaClient, sheet: Sheet, path: readonly numb
 
 export function Every() {
   const { client, failed } = useClient();
+  const spelled = useCallback((word: string) => (client ? displayWord(formsIn(client.status), word) : word), [client]);
   const [text, setText] = useState(() => readHash() || FIRST);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
@@ -119,6 +121,7 @@ export function Every() {
           if (!it.current.painter) {
             const made = await glyphs();
             it.current.painter ??= new Painter(base.current!, over.current!, made);
+            it.current.painter.spelled = spelled;
           }
         } catch {
           if (live) setTrouble('This browser can’t draw the sheet: it needs WebGL 2.');
@@ -483,8 +486,8 @@ setCaption(far < 0.1 ? opening : far < 0.36 ? 'Every other one gets a slip the s
         {mark && !touring && sheet && (
           <div className="pointer-events-auto max-w-[34rem] rounded-[10px] bg-white px-3 py-2 text-[15px]/[1.38] text-ink-soft shadow-[var(--shadow-raised)]">
             <p>
-              <b className="font-bold text-ink">{(mark.says ?? [mark.word]).join(' ')}</b> is number {figures(mark.at + 1n)}, in dictionary order.{' '}
-              <a href={buildHref(sheet.text, (mark.says ?? []).join(' '))} className="underline decoration-rule-strong underline-offset-4 hover:text-accent">
+              <b className="font-bold text-ink">{(mark.says ?? [mark.word]).map(spelled).join(' ')}</b> is number {figures(mark.at + 1n)}, in dictionary order.{' '}
+              <a href={buildHref(sheet.text, (mark.says ?? []).map(spelled).join(' '))} className="underline decoration-rule-strong underline-offset-4 hover:text-accent">
                 Open in Build
               </a>
             </p>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_QUERY, type ClassName, type NextWord, type Query, type Tier } from '@ars-magna/engine';
 
 import { goOn } from '../lib/goOn.ts';
+import { displayRow, displayWord, formsIn } from '../lib/forms.ts';
 import type { Dictionary } from '../state/useDictionary.ts';
 
 const FIRST = 18;
@@ -69,6 +70,7 @@ export function Next({
   if (sort === 'long') fits.sort((a, b) => b.word.length - a.word.length);
   else if (sort === 'ways' && found?.ways !== null) fits.sort((a, b) => { const d = BigInt(b.ways) - BigInt(a.ways); return d > 0n ? 1 : d < 0n ? -1 : 0; });
   const stale = found?.key !== key;
+  const forms = formsIn(dictionary.status);
   const add = (words: readonly string[]) => onChange([...at.said, ...words].join(' '));
 
   return (
@@ -103,11 +105,11 @@ export function Next({
             <button
               type="button"
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => add([word, ''])}
-              aria-label={`${word}, ${figures(ways)} ${ways === '1' ? 'way' : 'ways'} to finish`}
+              onClick={() => add([displayWord(forms, word), ''])}
+              aria-label={`${displayWord(forms, word)}, ${figures(ways)} ${ways === '1' ? 'way' : 'ways'} to finish`}
               className="flex min-h-11 items-baseline gap-1.5 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-accent-wash hover:text-accent"
             >
-              <span className="font-display text-xl text-ink">{word}</span>
+              <span className="font-display text-xl text-ink">{displayWord(forms, word)}</span>
               <span className="font-mono text-[12.5px] text-ink-faint tabular-nums">{figures(ways)}</span>
             </button>
           </li>
@@ -139,9 +141,9 @@ export function Next({
         <ul>
           {ends.rows.map((row) => (
             <li key={row.join(' ')}>
-              <button type="button" onClick={() => add(row)} className="font-display min-h-11 w-full py-1.5 text-left text-xl/snug text-ink transition-colors duration-150 hover:text-accent">
+              <button type="button" onClick={() => add(displayRow(forms, row))} className="font-display min-h-11 w-full py-1.5 text-left text-xl/snug text-ink transition-colors duration-150 hover:text-accent">
                 {at.said.length > 0 && <span className="text-ink-faint">{at.said.join(' ')} </span>}
-                {row.join(' ')}
+                {displayRow(forms, row).join(' ')}
               </button>
             </li>
           ))}

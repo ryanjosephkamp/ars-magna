@@ -13,6 +13,8 @@ import { foldWords, normalizeLetters } from './fold.ts';
 import { readForms } from './dictForms.ts';
 import { lettersOf, readInput, readItems, SELF } from './readings.ts';
 
+export { readForms };
+
 export type Port = {
   post(message: Response): void;
 };

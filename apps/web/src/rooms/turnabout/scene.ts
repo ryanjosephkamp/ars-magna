@@ -91,7 +91,7 @@ export class Scene {
   #sun: Float32Array<ArrayBuffer> = new Float32Array(16);
   #shadowDrawn = false;
   #dpr = 1;
-  ground: Color = [0.9804, 0.9804, 0.9804];
+  ground: Color = [0.9647, 0.9529, 0.9294];
   /** Room kept clear around the letters, in CSS pixels. */
   margin = 24;
 

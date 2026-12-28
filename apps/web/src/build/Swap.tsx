@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_QUERY, type ClassName, type Query, type Tier } from '@ars-magna/engine';
 
+import { displayRow, formsIn } from '../lib/forms.ts';
+import { foldText } from '../lib/ledger.ts';
 import { freed, mends, put } from '../lib/swap.ts';
 import type { Dictionary } from '../state/useDictionary.ts';
 
@@ -43,8 +45,9 @@ export function Swap({ letters, anagram, match, tier, classes, dictionary, label
   }, [ready, asking, query, many, key, next, finish]);
 
   if (words.length === 0 || !ready || (!match && !broken)) return null;
-  const now = words.filter((_, i) => at.has(i)).join(' ').toLowerCase();
-  const rows = (found?.key === key ? found.rows : []).filter((r) => r.join(' ') !== now).slice(0, many);
+  const now = words.filter((_, i) => at.has(i)).map((w) => foldText(w).letters).join(' ');
+  const forms = formsIn(dictionary.status);
+  const rows = (found?.key === key ? found.rows : []).filter((r) => r.join(' ') !== now).slice(0, many).map((r) => displayRow(forms, r));
   const ways = found?.key === key && found.ways !== null ? BigInt(found.ways) : null;
   const choose = (i: number) => {
     const next = new Set(at);

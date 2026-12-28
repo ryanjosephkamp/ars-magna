@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { totalKind, type NextWord, type Query } from '@ars-magna/engine';
 
 import { share, wordFilter } from '../lib/figures.ts';
+import { displayWord, formsIn, NO_FORMS } from '../lib/forms.ts';
 import { useCopy } from '../lib/useCopy.ts';
 import { useClient } from '../rooms/useClient.ts';
 
@@ -13,6 +14,7 @@ const FIELD = 'h-11 w-full rounded-[10px] border border-rule bg-surface px-2.5 t
 /** Every word that can be part of an anagram of the text, and how many of the anagrams have it. */
 export function WordsView({ query, total, own, onOnly, onWithout }: { query: Query; total: string; own: readonly string[] | null; onOnly(word: string): void; onWithout(word: string): void }) {
   const { client, failed } = useClient();
+  const forms = client ? formsIn(client.status) : NO_FORMS;
   const key = JSON.stringify(query);
   const [found, setFound] = useState<{ key: string; counted: boolean; words: readonly NextWord[] } | null>(null);
   const [typed, setTyped] = useState('');
@@ -89,7 +91,7 @@ export function WordsView({ query, total, own, onOnly, onWithout }: { query: Que
         {rows.length > 0 && (
           <>
             {' · '}
-            <button type="button" onClick={() => copy('words', rows.map((w) => w.word).join('\n'))} className="underline decoration-rule-strong underline-offset-4 hover:text-accent">
+            <button type="button" onClick={() => copy('words', rows.map((w) => displayWord(forms, w.word)).join('\n'))} className="underline decoration-rule-strong underline-offset-4 hover:text-accent">
               {copied === 'words' ? 'Copied' : 'Copy them'}
             </button>
           </>
@@ -101,7 +103,7 @@ export function WordsView({ query, total, own, onOnly, onWithout }: { query: Que
           return (
             <li key={w.word} className="border-b border-rule">
               <button type="button" aria-expanded={open === w.word} onClick={() => setOpen(open === w.word ? null : w.word)} className="group grid min-h-12 w-full grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-4 py-1.5 text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-                <span className="font-display truncate text-xl text-ink transition-colors duration-150 group-hover:text-accent">{w.word}</span>
+                <span className="font-display truncate text-xl text-ink transition-colors duration-150 group-hover:text-accent">{displayWord(forms, w.word)}</span>
                 {n !== null && (
                   <span className="min-w-0">
                     <span className="flex justify-between gap-2 text-[13px] text-ink-soft">
@@ -116,7 +118,7 @@ export function WordsView({ query, total, own, onOnly, onWithout }: { query: Que
               </button>
               {open === w.word && (
                 <div className="pb-3">
-                  {twins?.word === w.word && twins.all.length > 0 && <p className="pb-2.5 text-[15px] text-ink-soft">The same letters also spell {twins.all.join(', ')}.</p>}
+                  {twins?.word === w.word && twins.all.length > 0 && <p className="pb-2.5 text-[15px] text-ink-soft">The same letters also spell {twins.all.map((t) => displayWord(forms, t)).join(', ')}.</p>}
                   <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => onOnly(w.word)} className={SMALL}>Show the anagrams with it</button>
                   <button type="button" onClick={() => onWithout(w.word)} className={SMALL}>Leave it out</button>

@@ -1,7 +1,7 @@
 /** Small lettering for the sheet: every character once, as distances to its edge, so that it is sharp at any size. */
 
 export const STRETCH = ['extra-condensed', 'normal', 'expanded'] as const;
-const CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789$!@&#%+=*?.,';
+const CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789$!@&#%+=*?.,\'';
 const EM = 56;
 const PAD = 8;
 const CELL_W = 88;

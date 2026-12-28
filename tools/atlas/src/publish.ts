@@ -44,4 +44,5 @@ if (has('dry-run')) {
   if (!(await repoExists({ repo, accessToken }))) await createRepo({ repo, accessToken, license: 'cc-by-sa-4.0', private: has('private') });
   await uploadFiles({ repo, accessToken, commitTitle: 'Ars Magna Atlas 1.0', files });
   console.log(`published https://huggingface.co/datasets/${name}`);
+  if (!has('private')) console.log('to link to it from the site, set `published: true` in apps/web/src/dataset.ts and build again');
 }

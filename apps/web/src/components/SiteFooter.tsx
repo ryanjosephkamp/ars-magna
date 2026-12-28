@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DictCounts } from '@ars-magna/engine';
+import { ATLAS_DATASET } from '../dataset.ts';
 
 type Link = {
   readonly label: string;
@@ -28,6 +29,8 @@ const DICTIONARY_LINKS: Link[] = [
     href: 'https://huggingface.co/datasets/ryanjosephkamp/ars-magna-vocabulary',
     note: "this site's own words",
   },
+  { label: 'Word atlas', href: '/atlas', note: 'which words turn into which' },
+  ...(ATLAS_DATASET.published ? [{ label: 'Atlas dataset', href: ATLAS_DATASET.href, note: 'on Hugging Face' }] : []),
 ];
 
 const HITS_LINKS: Link[] = [

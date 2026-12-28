@@ -79,7 +79,7 @@ export class Pen {
   #buffer!: WebGLBuffer;
   #room = 0;
   #view: [number, number] = [1, 1];
-  ground: [number, number, number] = [0.9804, 0.9804, 0.9804];
+  ground: [number, number, number] = [0.9647, 0.9529, 0.9294];
   band = 0.62;
   pale = 0.3;
 

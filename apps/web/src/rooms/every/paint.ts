@@ -141,6 +141,14 @@ export class Painter {
     }
   }
 
+  #seen = { x: 0, y: 0, w: 0 };
+  #still = 0;
+  /** Whether anything is on the upper canvas, so an empty one is left alone. */
+  #inked = true;
+
+  /** How a word is written: `dont` with its apostrophe. */
+  spelled = (word: string): string => word;
+
   /** Draws the sheet as seen from `view`. `mark` is the slip that was asked for, and `near` where the things stand about. */
   draw(sheet: Block, view: View, width: number, height: number, dpr: number, mark: Block | null, near: { x: number; y: number }, middle: number, elapsed: number): Seen {
     const step = Math.min(1, elapsed / 230);
@@ -155,7 +163,13 @@ export class Painter {
     this.#big = [];
     const ask: { b: Block; a: number }[] = [];
     const read: { b: Block; a: number }[] = [];
-    const big = 78 * Math.max(1, dpr * 0.6);
+    // Large letters are drawn exactly once the view has been still for a moment. While it moves, the small lettering is
+    // enlarged instead: only its corners are softer, and it costs nothing per frame.
+    const at = performance.now();
+    if (view.x !== this.#seen.x || view.y !== this.#seen.y || view.w !== this.#seen.w) [this.#seen, this.#still] = [{ x: view.x, y: view.y, w: view.w }, at];
+    const still = at - this.#still > 130;
+    if (!still) moving = true;
+    const big = still ? 78 * Math.max(1, dpr * 0.6) : 1100 * dpr;
 
     const paint = (b: Block, alpha: number, speak = 1) => {
       const [x, y, w, h] = [ox + b.x * k, oy + b.y * k, b.w * k, b.h * k];
@@ -184,9 +198,9 @@ export class Painter {
           if (one) {
             if (!b.says && !b.asked && span > 52) read.push({ b, a: span });
             const words = b.says;
-            if (words) this.#slip(words, x, y, w, h, ink, seen * smooth(50, 74, span), big);
-            else this.#word(b.word, 0n, x, y, w, h, ink, seen * (1 - smooth(60, 80, span)), dpr, big);
-          } else this.#word(b.word, b.ways, x, y, w, h, ink, seen, dpr, big);
+            if (words) this.#slip(words.map(this.spelled), x, y, w, h, ink, seen * smooth(50, 74, span), big);
+            else this.#word(this.spelled(b.word), 0n, x, y, w, h, ink, seen * (1 - smooth(60, 80, span)), dpr, big);
+          } else this.#word(this.spelled(b.word), b.ways, x, y, w, h, ink, seen, dpr, big);
         }
       }
       if (opened > 0) for (const c of b.under!) paint(c, alpha * opened, smooth(0.35, 1, opened));
@@ -197,8 +211,9 @@ export class Painter {
       const [x, y, w, h] = [ox + mark.x * k, oy + mark.y * k, mark.w * k, mark.h * k];
       const grow = Math.max(0, 13 * dpr - Math.min(w, h)) / 2;
       const c = this.#over;
-      c.clearRect(0, 0, W, H);
+      this.#wipe(W, H);
       this.#things(k, ox, oy, near, sheet, W, H, dpr);
+      this.#inked = true;
       c.strokeStyle = '#fffdf8';
       c.lineWidth = 6.5 * dpr;
       const ring = () => { c.beginPath(); c.roundRect(x - grow, y - grow, w + 2 * grow, h + 2 * grow, 6 * dpr); c.stroke(); }; // prettier-ignore
@@ -207,7 +222,7 @@ export class Painter {
       c.lineWidth = 3 * dpr;
       ring();
     } else {
-      this.#over.clearRect(0, 0, W, H);
+      this.#wipe(W, H);
       this.#things(k, ox, oy, near, sheet, W, H, dpr);
     }
 
@@ -228,6 +243,11 @@ export class Painter {
     }
     const largest = (l: { b: Block; a: number }[]) => l.sort((p, q) => q.a - p.a).map((e) => e.b);
     return { ask: largest(ask), read: largest(read), moving };
+  }
+
+  #wipe(W: number, H: number): void {
+    if (this.#inked) this.#over.clearRect(0, 0, W, H);
+    this.#inked = this.#big.length > 0;
   }
 
   #word(word: string, ways: bigint, x: number, y: number, w: number, h: number, ink: Rgb, alpha: number, dpr: number, big: number): void {
@@ -305,6 +325,7 @@ export class Painter {
       const [sx, sy] = [ox + x * k, oy + y * k];
       const [hw, hh] = [(t.w * k) / 2, (t.h * k) / 2];
       if (sx - hw > W || sx + hw < 0 || sy - hh > H || sy + hh < 0) return;
+      this.#inked = true;
       c.save();
       c.globalAlpha = seen;
       c.translate(sx, sy);

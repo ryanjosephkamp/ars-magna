@@ -10,11 +10,12 @@ Give the site any text, and it returns every way those exact letters can be rear
 
 The search uses no AI: it is deterministic, and it is checked against a brute-force search on known cases. It runs in your browser, so after one visit it works with no network at all.
 
-The site has four pages:
+The site has five pages:
 
-- **Search** lists every anagram of a text, with filters, sorting, and exports.
+- **Search** lists every anagram of a text, with filters, sorting, and exports, and has the words and figures behind them.
 - **Discover** collects anagrams worth keeping: names, companies, products, titles, places, and phrases rearranged into something that says something about them.
 - **Build** checks an anagram you made by hand and sets the two sides against each other.
+- **Rooms** leads to seven pages that each do one other thing with anagrams, from a sheet with every one of them on it to a demonstration of the search itself.
 - **How it works** explains how Discover is curated, what a vote stores, and the dictionary rules.
 
 ## Input
@@ -76,6 +77,16 @@ Must exclude works the other way, in the engine rather than on the loaded rows: 
 
 The text itself is never one of its own anagrams: its words, in any order. A row of the list stands for every spelling of the same letters and shows the commonest, so without this rule *below* would lead its own list and hide *elbow* behind it. Where another word shares a word’s letters, the text’s own row is shown with that word instead (*below* appears as *elbow*, *apple house* as *appel house*), and the count is what it was. Where none does (*dormitory*, *house*), the row is left out, the count is one fewer, and the page says so beside it: *dormitory* has 115, not 116. The same letters spaced differently are an anagram, so *applesauce* is a result of *apple sauce*. The engine does this, so the count, Go to, Surprise me, paging, and every export agree, and JSON, CSV, and the ZIP’s README carry a `textLeftOut` flag or sentence.
 
+## Words and figures
+
+The results have three views, and the filters apply to all of them:
+
+- **Anagrams** is the list.
+- **Words** has every word that fits the text, with the exact number of anagrams it is in and its share of them. It can be filtered by letters or by a pattern (`?` for one letter, `*` for any number), cut to one length, and sorted. Choosing a word shows its other spellings, the anagrams that have it, or the search without it.
+- **Figures** has the text's letters and how many orders they can stand in, how long the list would take to read, how many anagrams have one word, two, three, and so on, how many each dictionary gives, and how many the text would have with any one letter added or taken away.
+
+The counts are exact, and one that is not says so (`>` for a floor, `~` for an estimate).
+
 ## Discover
 
 `/hits` is a collection of anagrams worth keeping, in three sections: Greatest Hits, Interesting, and A stretch. Each card gives the text, its anagram, and one sentence on why the two fit. The page can be filtered by category, ordered by votes, by date, or alphabetically, and searched, and one card a day leads it. A search whose text has cards on Discover shows them above its results, and every card links to its own page.
@@ -114,14 +125,20 @@ Beneath the boxes is an analysis of both sides, on one grid so each line sits le
 - For texts of up to 60 characters, a letter map that sets the text above the anagram with a fine line from each character to where it went, digits and symbols among them.
 - With both boxes filled, the two side by side, with the ordering score each reads at and the words they share.
 
-Between the boxes and the checks, *What fits next* lists every word that can still go in, each with the exact number of ways to finish from it, so a word that would strand a letter is never offered. Typing the start of a word narrows the list. *Finish it for me* gives the best whole anagrams that begin with what is there.
+Between the boxes and the checks, *What fits next* lists every word that can still go in, each with the exact number of ways to finish from it, so a word that would strand a letter is never offered. Typing the start of a word narrows the list. *Finish it for me* gives the best whole anagrams that begin with what is there. The list can be cut to one length and sorted by how well known the words are, by the ways to finish, or by length.
+
+*Change some words* keeps part of an anagram. The words you choose give their letters back, and every other way to spell those letters is offered in their place. When the letters do not match, it starts on the one word whose change would mend it.
+
+*Undo* and *Redo* go back and forth through what the boxes have held. *Best order* puts the same words in the order that reads best. *Its number* is the anagram's place among all those of its text. *Picture* draws the two with a line from each letter to where it went, in one of eight colors, to save as a PNG. *Drafts* keeps anagrams in this browser to come back to.
 
 Both boxes live in the address (`/build#t=…&a=…`), so a check is a link. Every search result row, every Discover row, and the search toolbar link to Build with that row in place. *Export* writes the analysis as TXT or JSON. *Print* uses the browser’s own dialog (where Save as PDF lives) with a print stylesheet that keeps the boxes, the checks, and the figures and drops everything you can’t use on paper.
 
 ## Rooms
 
-`/rooms` leads to five pages that each do one thing with anagrams:
+`/rooms` leads to seven pages that each do one thing with anagrams:
 
+- `/every` prints all the anagrams of a text on one sheet, a slip for each, in dictionary order. Zooming goes from one slip to the whole sheet, which for a long text is wider than a country. Any anagram can be found on it, and any slip opened by its number. Links are `/every#t=…`, with `&f=…` for an anagram to go to.
+- `/engine` shows how the search works on any text, a step at a time: the letters sorted, the dictionary cut to the words that fit, the table that counts the anagrams without listing them, a race between that and two slower ways, how any one is found by its number, and how the best are put first. Links are `/engine#t=…`.
 - `/strands` draws a text and its anagrams down the page, one strand to a letter, each crossing the others to where the next line needs it. Every crossing has a sound. Links are `/strands#t=…&a=…`.
 - `/turnabout` makes solid letters that say one thing from the front and its anagram from the side. The solid can be saved as an STL file for a 3D printer.
 - `/sonnet` writes fourteen lines out of a title, in meter and in rhyme, every one an anagram of it. Any line can be changed for another or for your own. Links are `/sonnet#t=…&l=…`, with the lines between slashes.
@@ -141,6 +158,8 @@ pnpm atlas:publish --dry-run    # list what would be uploaded; without the flag 
 ```
 
 The dataset is CC BY-SA 4.0, since some of its sources are. `tools/atlas/templates/NOTICES.md` has every source's notice.
+
+To show links to it on the site once it is published, set `published: true` in `apps/web/src/dataset.ts`.
 
 ## Offline
 
@@ -185,7 +204,7 @@ The dictionary artifacts and the definition shards (514 files, 18 MB) are both c
 
 The site's engine is `engine/magna.c`, one file of C with no libraries. Its compiled form is committed, so the site and its tests build with Node 22+ and pnpm alone. Recompiling it needs a clang that can target `wasm32`.
 
-The engine keeps a table of every way to use up part of the letters, so a count is exact at any size it can hold (about 40 letters in the Standard dictionary) and a total past that is marked as an estimate with `~`. The same table finds any one result by its place in the list, and says at once whether a half-built anagram can still be finished. The results that read best come first: the words are put in the order a small hand-written grammar of English likes best, and known words come before rare ones.
+The engine keeps a table of every way to use up part of the letters, so a count is exact at any size it can hold, and a total past that is marked as an estimate with `~`. The same table finds any one result by its place in the list, and says at once whether a half-built anagram can still be finished. The results that read best come first: the words are put in the order a small hand-written grammar of English likes best, and known words come before rare ones.
 
 `pnpm engine:compare` asks it and the engine it replaced the same random questions, and `pnpm engine:classics` shows where 104 famous anagrams come in its results. The command line and its tests use the Rust engine, which needs a Rust toolchain; [wasm-pack](https://github.com/drager/wasm-pack) 0.15 or later is needed only for `pnpm wasm:build`.
 
