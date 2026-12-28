@@ -15,7 +15,8 @@
     "./identity": "./src/identity.ts",
     "./node": "./src/node.ts",
     "./definitions": "./src/definitions.ts",
-    "./files": "./src/files.ts"
+    "./files": "./src/files.ts",
+    "./grammar": "./src/grammar.ts"
   },
   "scripts": {
     "test": "vitest run"
