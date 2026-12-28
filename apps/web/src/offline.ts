@@ -68,6 +68,19 @@ export async function warmCache(): Promise<void> {
   );
 }
 
+/** The sonnet's sound file, put where the engine's own loader looks, so that the room works offline before it was ever opened. */
+async function warmSounds(): Promise<void> {
+  const cache = await caches.open('ars-magna-dict-v1');
+  const manifest = await fetch('/dict/sound.json');
+  if (!manifest.ok) return;
+  await cache.put('/dict/sound.json', manifest.clone());
+  const { sound } = (await manifest.json()) as { sound: { name: string } };
+  const file = `/dict/${sound.name}.br`;
+  if (await cache.match(file)) return;
+  const response = await fetch(file);
+  if (response.ok) await cache.put(file, response);
+}
+
 /**
  * Register the service worker and fill its cache. Production only: in dev a
  * service worker would sit in front of Vite's module graph and serve stale
@@ -81,7 +94,9 @@ export function startOffline(): void {
       // Offline support is an enhancement; a browser that refuses the
       // registration should still get a working site.
     });
-    void warmCache().catch(() => {});
+    void warmCache()
+      .then(warmSounds)
+      .catch(() => {});
   };
 
   // `load` may already have fired by the time this module runs — a bfcache
