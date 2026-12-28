@@ -643,6 +643,12 @@ export class Question {
     const cost = x.read_row!(ids.length);
     return { ids: [...this.#m.u32(x.row!(), ids.length)], cost };
   }
+  /** Words in the order that reads best, and what the line costs to read, its words' own prices among it. Lower is better. */
+  reading(ids: readonly number[]): { ids: number[]; cost: number } {
+    const { ids: said, cost } = this.#read(ids);
+    const w = WEIGH;
+    return { ids: said, cost: w.read * cost + said.reduce((sum, id) => sum + w.word + w.price * this.#m.priceOf(id), 0) };
+  }
   /** Puts words in the order that reads best. */
   order(ids: readonly number[]): number[] { return this.#read(ids).ids; }
 

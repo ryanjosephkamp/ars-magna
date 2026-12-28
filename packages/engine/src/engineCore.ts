@@ -200,6 +200,44 @@ function rounded(log10: number): string {
   return power < 2 ? String(Math.round(10 ** log10)) : String(BigInt(lead) * 10n ** BigInt(power - 2));
 }
 
+class LoadError extends Error {
+  constructor(
+    readonly code: 'BAD_ARTIFACT' | 'WASM_INIT',
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Fetches the dictionary and the engine, and starts the engine on it. */
+export async function loadMagna(
+  baseUrl: string,
+  fetchImpl: typeof fetch = fetch,
+  wasmInput?: BufferSource | WebAssembly.Module,
+): Promise<{ engine: Magna; manifest: Manifest; dict: Uint8Array }> {
+  const manifest = await fetchManifest(`${baseUrl}/manifest.json`, fetchImpl);
+  const { full, tiers, classes, reading } = manifest.files;
+  if (!full || !tiers) throw new LoadError('BAD_ARTIFACT', 'manifest is missing the full or tiers artifact');
+  // The terms of the classes travel in their own artifact, which the build
+  // emits only once a class file has a term; a manifest without one is a
+  // dictionary of words alone.
+  const [dictBytes, tierBytes, classBytes, readingBytes, wasm] = await Promise.all([
+    fetchArtifact(baseUrl, full, fetchImpl),
+    fetchArtifact(baseUrl, tiers, fetchImpl),
+    classes ? fetchArtifact(baseUrl, classes, fetchImpl) : null,
+    reading ? fetchArtifact(baseUrl, reading, fetchImpl) : null,
+    wasmInput ?? fetchOne(new URL('./magna.wasm', import.meta.url).href, fetchImpl),
+  ]);
+  const dict = new Uint8Array(dictBytes);
+  const bytes = (buffer: ArrayBuffer | null) => (buffer ? new Uint8Array(buffer) : null);
+  try {
+    const engine = await Magna.load(wasm, dict, new Uint8Array(tierBytes), bytes(classBytes), bytes(readingBytes));
+    return { engine, manifest, dict };
+  } catch (error) {
+    throw new LoadError('WASM_INIT', error instanceof Error ? error.message : 'WebAssembly failed to start');
+  }
+}
+
 export class EngineCore {
   #port: Port;
   #options: CoreOptions;
@@ -320,41 +358,15 @@ export class EngineCore {
     const started = performance.now();
     const fetchImpl = this.#options.fetchImpl ?? fetch;
 
-    const manifest = await fetchManifest(`${baseUrl}/manifest.json`, fetchImpl);
-
-    const full = manifest.files.full;
-    const tiers = manifest.files.tiers;
-    if (!full || !tiers) {
-      this.#port.post({
-        k: 'error',
-        id,
-        code: 'BAD_ARTIFACT',
-        message: 'manifest is missing the full or tiers artifact',
-      });
-      return;
-    }
-
-    // The terms of the classes travel in their own artifact, which the build
-    // emits only once a class file has a term; a manifest without one is a
-    // dictionary of words alone.
-    const classes = manifest.files.classes;
-    const reading = manifest.files.reading;
-    const [dictBytes, tierBytes, classBytes, readingBytes, wasm] = await Promise.all([
-      fetchArtifact(baseUrl, full, fetchImpl),
-      fetchArtifact(baseUrl, tiers, fetchImpl),
-      classes ? fetchArtifact(baseUrl, classes, fetchImpl) : Promise.resolve(null),
-      reading ? fetchArtifact(baseUrl, reading, fetchImpl) : Promise.resolve(null),
-      this.#options.wasmInput ?? fetchOne(new URL('./magna.wasm', import.meta.url).href, fetchImpl),
-    ]);
-
-    const dict = new Uint8Array(dictBytes);
-    let engine: Magna;
+    let loaded: Awaited<ReturnType<typeof loadMagna>>;
     try {
-      engine = await Magna.load(wasm, dict, new Uint8Array(tierBytes), classBytes ? new Uint8Array(classBytes) : null, readingBytes ? new Uint8Array(readingBytes) : null);
+      loaded = await loadMagna(baseUrl, fetchImpl, this.#options.wasmInput);
     } catch (error) {
-      this.#port.post({ k: 'error', id, code: 'WASM_INIT', message: error instanceof Error ? error.message : 'WebAssembly failed to start' });
+      if (!(error instanceof LoadError)) throw error;
+      this.#port.post({ k: 'error', id, code: error.code, message: error.message });
       return;
     }
+    const { engine, manifest, dict } = loaded;
     this.#engine = engine;
     this.#manifest = manifest;
 

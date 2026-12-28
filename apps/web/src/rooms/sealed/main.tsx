@@ -1,2 +1,4 @@
 import { mount } from '../mount.tsx';
-mount(<p>Soon.</p>);
+import { Sealed } from './Sealed.tsx';
+
+mount(<Sealed />);

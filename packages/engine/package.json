@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./protocol": "./src/protocol.ts",
     "./core": "./src/engineCore.ts",
+    "./magna": "./src/magna.ts",
     "./fold": "./src/fold.ts",
     "./readings": "./src/readings.ts",
     "./readingsTable": "./src/readingsTable.ts",
