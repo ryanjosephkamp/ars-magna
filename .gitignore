@@ -39,6 +39,7 @@ data/queue/*/prefiltered.jsonl
 data/queue/*/judge-input-*.md
 dataset/
 dataset-vocabulary/
+dataset-atlas/
 
 # Built by apps/web/scripts/build-hits.ts from data/hits.jsonl before every dev and build.
 apps/web/public/hits.json

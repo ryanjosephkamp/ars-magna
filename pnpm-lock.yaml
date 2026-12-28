@@ -72,6 +72,24 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
 
+  tools/atlas:
+    dependencies:
+      '@ars-magna/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@huggingface/hub':
+        specifier: ^2.17.1
+        version: 2.17.1
+      hyparquet:
+        specifier: ^1.35.3
+        version: 1.35.3
+      hyparquet-compressors:
+        specifier: ^1.1.5
+        version: 1.1.5
+      hyparquet-writer:
+        specifier: ^0.18.12
+        version: 0.18.12
+
   tools/dict-build:
     dependencies:
       '@huggingface/hub':
@@ -964,6 +982,9 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
+  fzstd@0.1.1:
+    resolution: {integrity: sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA==}
+
   gearhash-jit@1.0.2:
     resolution: {integrity: sha512-UhzJL4KXSdqAKepy/tZwmi2Rcy0YMmtiC4DQS4SURCuIWdh8ECZtnXK2ePRMLigfB61hRKdLK/Vgg2bSw73izQ==}
 
@@ -1001,6 +1022,18 @@ packages:
   http-errors@2.0.1:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
     engines: {node: '>= 0.8'}
+
+  hyparquet-compressors@1.1.5:
+    resolution: {integrity: sha512-l34Dsd9rRxt99WBhZxPagGi54TQgURA2VrMqqOmEByPAlEE1PciAUUZ1QiaSAS/PNDBJ50rcOfrHXGrTaq7MKw==}
+
+  hyparquet-writer@0.18.12:
+    resolution: {integrity: sha512-KHEqhDnaxRSuUKFTIBnR8CbR8DsUnw4+1ri+AHqB6adAeyxd6xVAVnlfdrXuZSY1banvN67u0oX8OCZjKVlJtA==}
+
+  hyparquet@1.35.3:
+    resolution: {integrity: sha512-iBBq9l7g5oVRDO7y9x0/Sst8/hcH3NSNuJ2lsIiDDasi3eRFsKK89pjv6gDjZSShWsHjdH7MW0HjtqvXZyRWRQ==}
+
+  hysnappy@1.1.1:
+    resolution: {integrity: sha512-/V9XcN2NtRyWjR4LYMfvnvasVVF8jbT/ej0eofBQjZel91E3D813FQ3mQC6gDSMMTCq/FJh28XHeyqr3I/oBRw==}
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
@@ -2283,6 +2316,8 @@ snapshots:
 
   function-bind@1.1.2: {}
 
+  fzstd@0.1.1: {}
+
   gearhash-jit@1.0.2: {}
 
   gensync@1.0.0-beta.2: {}
@@ -2324,6 +2359,19 @@ snapshots:
       setprototypeof: 1.2.0
       statuses: 2.0.2
       toidentifier: 1.0.1
+
+  hyparquet-compressors@1.1.5:
+    dependencies:
+      fzstd: 0.1.1
+      hysnappy: 1.1.1
+
+  hyparquet-writer@0.18.12:
+    dependencies:
+      hyparquet: 1.35.3
+
+  hyparquet@1.35.3: {}
+
+  hysnappy@1.1.1: {}
 
   iconv-lite@0.7.3:
     dependencies:

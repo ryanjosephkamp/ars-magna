@@ -1,0 +1,18 @@
+{
+  "name": "@ars-magna/atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Ars Magna Atlas: which English words and phrases turn into which, as a dataset.",
+  "scripts": {
+    "build": "node --experimental-strip-types src/build.ts",
+    "publish": "node --experimental-strip-types src/publish.ts"
+  },
+  "dependencies": {
+    "@ars-magna/engine": "workspace:*",
+    "@huggingface/hub": "^2.17.1",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5",
+    "hyparquet-writer": "^0.18.12"
+  }
+}

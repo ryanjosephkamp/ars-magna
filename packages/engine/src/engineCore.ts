@@ -77,7 +77,7 @@ async function fetchOne(url: string, fetchImpl: typeof fetch): Promise<ArrayBuff
  * not start offline, though every artifact the manifest names was cached. An
  * answer from the host that is not OK still fails the load, as it always has.
  */
-async function fetchManifest(url: string, fetchImpl: typeof fetch): Promise<Manifest> {
+export async function fetchManifest<T = Manifest>(url: string, fetchImpl: typeof fetch): Promise<T> {
   let response: globalThis.Response;
   try {
     response = await fetchImpl(url);
@@ -85,7 +85,7 @@ async function fetchManifest(url: string, fetchImpl: typeof fetch): Promise<Mani
     if (typeof caches !== 'undefined') {
       try {
         const cached = await (await caches.open(CACHE_NAME)).match(url);
-        if (cached) return (await cached.json()) as Manifest;
+        if (cached) return (await cached.json()) as T;
       } catch {
         // No Cache Storage here; the network's error is the one to report.
       }
@@ -100,7 +100,7 @@ async function fetchManifest(url: string, fetchImpl: typeof fetch): Promise<Mani
       // Cache Storage is unavailable in some private-browsing modes; the load goes on.
     }
   }
-  return (await response.json()) as Manifest;
+  return (await response.json()) as T;
 }
 
 /**
@@ -120,9 +120,9 @@ async function fetchManifest(url: string, fetchImpl: typeof fetch): Promise<Mani
  * and anything unexpected falls back to the uncompressed URL. A slow load beats
  * a corrupt one.
  */
-async function fetchArtifact(
+export async function fetchArtifact(
   baseUrl: string,
-  file: ManifestFile,
+  file: Pick<ManifestFile, 'name' | 'bytes' | 'brotliBytes'>,
   fetchImpl: typeof fetch,
 ): Promise<ArrayBuffer> {
   const plain = `${baseUrl}/${file.name}`;
@@ -201,11 +201,11 @@ function rounded(log10: number): string {
 }
 
 class LoadError extends Error {
-  constructor(
-    readonly code: 'BAD_ARTIFACT' | 'WASM_INIT',
-    message: string,
-  ) {
+  readonly code: 'BAD_ARTIFACT' | 'WASM_INIT';
+
+  constructor(code: LoadError['code'], message: string) {
     super(message);
+    this.code = code;
   }
 }
 

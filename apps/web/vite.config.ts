@@ -28,7 +28,7 @@ function precacheManifest(): Plugin {
         .map((name) => `/${name}`)
         // The dictionary is cached by the engine itself, and the definition
         // shards are fetched on demand; neither belongs in a precache.
-        .filter((path) => !path.startsWith('/dict/') && !path.startsWith('/defs/'));
+        .filter((path) => !path.startsWith('/dict/') && !path.startsWith('/defs/') && !path.startsWith('/atlas-data/'));
 
       this.emitFile({
         type: 'asset',

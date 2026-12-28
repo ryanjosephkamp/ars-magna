@@ -73,6 +73,8 @@ function strategyFor(pathname, mode) {
   // Storage bucket. Caching them again here would double 2.2 MB of storage for
   // no benefit.
   if (pathname.startsWith('/dict/')) return 'bypass';
+  // So are the atlas's, which its page fetches the first time it is opened.
+  if (pathname.startsWith('/atlas-data/')) return 'bypass';
   // Votes are live. A cached count would be wrong the moment anyone voted, and
   // offline there is nothing to vote with.
   if (pathname.startsWith('/api/')) return 'bypass';
