@@ -1,2 +1,4 @@
 import { mount } from '../mount.tsx';
-mount(<p>Soon.</p>);
+import { Strands } from './Strands.tsx';
+
+mount(<Strands />);
