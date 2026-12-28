@@ -114,13 +114,39 @@ Beneath the boxes is an analysis of both sides, on one grid so each line sits le
 - For texts of up to 60 characters, a letter map that sets the text above the anagram with a fine line from each character to where it went, digits and symbols among them.
 - With both boxes filled, the two side by side, with the ordering score each reads at and the words they share.
 
+Between the boxes and the checks, *What fits next* lists every word that can still go in, each with the exact number of ways to finish from it, so a word that would strand a letter is never offered. Typing the start of a word narrows the list. *Finish it for me* gives the best whole anagrams that begin with what is there.
+
 Both boxes live in the address (`/build#t=…&a=…`), so a check is a link. Every search result row, every Discover row, and the search toolbar link to Build with that row in place. *Export* writes the analysis as TXT or JSON. *Print* uses the browser’s own dialog (where Save as PDF lives) with a print stylesheet that keeps the boxes, the checks, and the figures and drops everything you can’t use on paper.
+
+## Rooms
+
+`/rooms` leads to five pages that each do one thing with anagrams:
+
+- `/strands` draws a text and its anagrams down the page, one strand to a letter, each crossing the others to where the next line needs it. Every crossing has a sound. Links are `/strands#t=…&a=…`.
+- `/turnabout` makes solid letters that say one thing from the front and its anagram from the side. The solid can be saved as an STL file for a 3D printer.
+- `/sonnet` writes fourteen lines out of a title, in meter and in rhyme, every one an anagram of it. Any line can be changed for another or for your own. Links are `/sonnet#t=…&l=…`, with the lines between slashes.
+- `/sealed` hides a message in a text by which of its anagrams is sent, with a passphrase or without. It is a curiosity: nobody has reviewed it as cryptography.
+- `/atlas` is the word atlas (below) as a page: look a word up, ask it questions, make lists, and find the shortest way from one word to another a letter at a time.
+
+Everything in them happens in the browser.
+
+## The word atlas
+
+`tools/atlas` makes a dataset of which English words and phrases turn into which: every one-word and two-word anagram between 116,074 checked words, every step of one letter, and the names and phrases of six open word lists that share their letters. A list of all anagrams has no end, so its card says what this one covers.
+
+```bash
+pnpm atlas:build                # download the pinned sources once, then write dataset-atlas/ (about 45 MB) and the site's copy
+pnpm atlas:check                # check every row again with separate code (needs uv)
+pnpm atlas:publish --dry-run    # list what would be uploaded; without the flag it publishes to Hugging Face
+```
+
+The dataset is CC BY-SA 4.0, since some of its sources are. `tools/atlas/templates/NOTICES.md` has every source's notice.
 
 ## Offline
 
 Everything happens on your own machine: the search, the dictionary, and the definitions. After one visit, the site works with no network at all. A service worker serves the shell from cache, and the engine keeps the dictionary in Cache Storage. The page fills both on first load from a build-time `precache.json`, because a module worker’s own script request never reaches a service worker’s `fetch` handler and could not be cached any other way.
 
-The definition shards are the exception. They are fetched per word on demand, so a word you have not looked at before shows no gloss offline.
+The definition shards are the exception. They are fetched per word on demand, so a word you have not looked at before shows no gloss offline. The atlas fetches its own files (3 MB) the first time its page is opened, and works offline from then on.
 
 ## Keyboard
 
@@ -128,7 +154,7 @@ Arrow keys walk the result list, `Home` and `End` jump to either end, `PageUp` a
 
 ## Command line and MCP server
 
-The same engine runs natively from the command line:
+The Rust engine in `crates/` runs natively from the command line:
 
 ```bash
 cargo run --release -p anagram-cli -- solve "Clint Eastwood" --limit=10
@@ -137,7 +163,7 @@ cargo run --release -p anagram-cli -- count "William Shakespeare"
 
 `solve` and `count` take the same options as the site (`--tier=`, `--classes=shorthand,blends`, `--leet='$!@'`, `--min-len=`, `--max-words=`). `check` tests a hand-made anagram.
 
-`packages/mcp` is an MCP server over the same engine, with five tools: `solve`, `count`, `nth`, `explain_word`, and `propose_hit`. After `pnpm install && pnpm wasm:build`, `node packages/mcp/bin/ars-magna-mcp.js` starts it over stdio. Its own README has the Claude Code and Claude Desktop settings.
+`packages/mcp` is an MCP server over the same engine, with five tools: `solve`, `count`, `nth`, `explain_word`, and `propose_hit`. After `pnpm install`, `node packages/mcp/bin/ars-magna-mcp.js` starts it over stdio. Its own README has the Claude Code and Claude Desktop settings.
 
 ## Development
 
@@ -149,20 +175,26 @@ pnpm dict:fetch     # download pinned sources into .cache/ (~42 MB, once)
                     # openlist-368bf0e4 release
 pnpm dict:build     # emit apps/web/public/dict/ artifacts
 pnpm dict:shards    # emit apps/web/public/defs/ definitions (~18 MB, committed)
-pnpm wasm:build     # compile the Rust engine to WASM
+pnpm reading:build  # emit the reading file: how each word is used, and how common it is
+pnpm sound:build    # emit the sound file: how each word is stressed, and what it rhymes with
+pnpm engine:build   # compile engine/magna.c to packages/engine/src/magna.wasm (committed)
 pnpm dev
 ```
 
 The dictionary artifacts and the definition shards (514 files, 18 MB) are both committed. They are deterministic output of pinned sources, and committing them means a deploy needs no download from Hugging Face, so publishing does not depend on a third party being up. Regenerate them with `pnpm dict:build` and `pnpm dict:shards` when a pin moves.
 
-Requires Node 22+, pnpm, a Rust toolchain with the `wasm32-unknown-unknown` target, and [wasm-pack](https://github.com/drager/wasm-pack) 0.15 or later (`cargo install wasm-pack`), which `pnpm wasm:build` runs. Build the engine before the tests, the type check, or the site build.
+The site's engine is `engine/magna.c`, one file of C with no libraries. Its compiled form is committed, so the site and its tests build with Node 22+ and pnpm alone. Recompiling it needs a clang that can target `wasm32`.
+
+The engine keeps a table of every way to use up part of the letters, so a count is exact at any size it can hold (about 40 letters in the Standard dictionary) and a total past that is marked as an estimate with `~`. The same table finds any one result by its place in the list, and says at once whether a half-built anagram can still be finished. The results that read best come first: the words are put in the order a small hand-written grammar of English likes best, and known words come before rare ones.
+
+`pnpm engine:compare` asks it and the engine it replaced the same random questions, and `pnpm engine:classics` shows where 104 famous anagrams come in its results. The command line and its tests use the Rust engine, which needs a Rust toolchain; [wasm-pack](https://github.com/drager/wasm-pack) 0.15 or later is needed only for `pnpm wasm:build`.
 
 ```bash
 pnpm test           # TypeScript tests
-pnpm rust:test      # engine tests, including the completeness oracle
+pnpm rust:test      # the Rust engine's tests, including the completeness oracle
 pnpm typecheck      # every TypeScript package
 pnpm vocab:check    # the vocabulary files against their rules
-pnpm build          # the WASM engine and the site, into apps/web/dist
+pnpm build          # the site, into apps/web/dist
 ```
 
 `pnpm dev` serves the site without its `/api/` functions, so votes and promotions need Wrangler. Cloudflare’s published Turnstile test secret always passes, and the page uses the matching test site key on `localhost`:
@@ -178,12 +210,15 @@ pnpm dlx wrangler@4.121.0 pages dev dist      # http://localhost:8788
 ## Layout
 
 ```
+engine/                the site's engine, in C, and the script that compiles it
 crates/anagram-core    search, counting, unranking: pure Rust, no wasm deps
 crates/anagram-wasm    wasm-bindgen shim
 crates/anagram-cli     native binary for goldens and profiling
 packages/engine        worker protocol, dictionary loading, WASM binding
 packages/mcp           an MCP server over the engine: solve, count, nth, explain_word, propose_hit
 tools/dict-build       pinned fetch, tiering, binary artifact emission
+tools/reading          how words are used, stressed, and rhymed, as files for the engine and the rooms
+tools/atlas            the word atlas: sources, build, check, card, and publishing
 tools/hits             the Discover collection: candidates, checks, promotions, the dataset
 apps/web               React UI
 apps/web/functions     the /api/ functions for votes and promotions
@@ -212,7 +247,7 @@ The workflows:
 - **Validate submission** checks an anagram submitted as a GitHub issue.
 - **Hits nightly** and **Export promotions** are switched off.
 
-The build happens in GitHub Actions rather than in Cloudflare’s build image, so the Rust toolchain is under the project’s control. The dictionary artifacts and definition shards are committed, so no build step reaches Hugging Face.
+The build happens in GitHub Actions rather than in Cloudflare’s build image, so the toolchain is under the project’s control. The dictionary artifacts and definition shards are committed, so no build step reaches Hugging Face.
 
 To set it up on a fork:
 
@@ -242,7 +277,7 @@ Cloudflare compresses by content type and does not compress `application/octet-s
 
 Pages will not negotiate between sibling files, so the `.br` artifacts that `dict:build` produces are served under their own URLs with an explicit `Content-Encoding: br` in `_headers`, and the engine asks for `<name>.br` first.
 
-That header is the fragile part. Without it, the browser hands the engine raw brotli and nothing raises an error: the bytes just fail to parse somewhere inside Rust. So the engine checks the decoded length against `bytes` in the manifest and falls back to the plain artifact if it does not match. This is not hypothetical: a client that sends `Accept-Encoding: identity` gets exactly that response from Pages today.
+That header is the fragile part. Without it, the browser hands the engine raw brotli and nothing raises an error: the bytes just fail to parse. So the engine checks the decoded length against `bytes` in the manifest and falls back to the plain artifact if it does not match. This is not hypothetical: a client that sends `Accept-Encoding: identity` gets exactly that response from Pages today.
 
 To confirm compression is live:
 

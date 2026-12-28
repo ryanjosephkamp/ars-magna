@@ -16,6 +16,9 @@
 /dict/manifest.json
   Cache-Control: public, max-age=300, must-revalidate
 
+/dict/sound.json
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Matched by `/defs/*` below as well, which is safe only because that rule has no
 # `immutable` and the first max-age is the one that applies. Definition shards
 # are all `.json`, so there is no extension to separate them by.

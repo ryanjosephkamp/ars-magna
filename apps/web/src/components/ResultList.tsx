@@ -437,6 +437,7 @@ function ResultRow({
           <RowAction label="Share" active={sharing} onClick={() => setSharing((open) => !open)} />
           {/* Build opens with this row already in its boxes, to take apart by hand. */}
           <RowLink label="Build" href={buildHref(share.input, phrase, share.reading)} />
+          <RowLink label="Strands" href={`/strands#${new URLSearchParams({ t: share.input, a: phrase })}`} />
           {discovery ? (
             <PublishedAction discovery={discovery} votes={votes} />
           ) : (

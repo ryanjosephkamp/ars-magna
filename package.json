@@ -61,6 +61,7 @@
     "engine:compare": "node --experimental-strip-types test/engine.mjs",
     "engine:classics": "node --experimental-strip-types test/classics.mjs",
     "reading:build": "node tools/reading/build.mjs",
+    "sound:build": "node --experimental-strip-types tools/reading/sound.mjs",
     "wasm:build": "bash scripts/build-wasm.sh",
     "rust:test": "cargo test --workspace"
   },
