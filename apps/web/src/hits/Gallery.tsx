@@ -446,7 +446,7 @@ export function Gallery() {
                                   <span className="mx-3 text-rule-strong">→</span>
                                   {hit.display}
                                 </button>
-                                <span className="flex shrink-0 items-center gap-3 font-mono text-[12.5px]">
+                                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12.5px] md:shrink-0 md:flex-nowrap">
                                   {/* A row whose terms are not all words of the dictionary says which
                                       classes they come from; the panel says what each term is. */}
                                   {hitClasses(hit).length > 0 && (

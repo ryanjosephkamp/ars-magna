@@ -142,6 +142,9 @@
     line-height: 0.88;
     letter-spacing: -0.052em;
     text-wrap: balance;
+    /* Already as wide as the screen allows, so a larger text setting leaves it alone. */
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
   }
 
   .font-display {

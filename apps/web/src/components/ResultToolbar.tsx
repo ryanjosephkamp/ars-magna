@@ -125,7 +125,7 @@ export function ResultToolbar({
           <span className="text-[13px] font-semibold text-ink-soft">
             Export
           </span>
-          <div className="grid h-11 grid-cols-4 divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface sm:flex sm:h-[34px]">
+          <div className="flex h-11 divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface sm:h-[34px]">
             {FORMATS.map((format) => (
               <button
                 key={format}
@@ -133,9 +133,9 @@ export function ResultToolbar({
                 onClick={() => onExport(format)}
                 disabled={exporting !== null}
                 aria-label={`Export as ${format.toUpperCase()}`}
-                className="px-1 py-1.5 font-mono text-[12.5px] tracking-wide sm:px-2.5 text-ink-soft
-                           uppercase transition-colors duration-150 hover:bg-accent-wash
-                           hover:text-accent disabled:opacity-40"
+                className="px-0 py-1.5 font-mono text-[11.5px] sm:px-2.5 sm:text-[12.5px] sm:tracking-wide text-ink-soft
+                           uppercase flex-auto transition-colors duration-150 hover:bg-accent-wash
+                           hover:text-accent disabled:opacity-40 sm:flex-none"
               >
                 {exporting === format ? '…' : format}
               </button>

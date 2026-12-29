@@ -12,7 +12,7 @@ function Door({ to, name, children, view, color, wide = false }: { to: string; n
           <h2 className="font-display text-4xl decoration-2 underline-offset-[6px] group-hover:underline sm:text-5xl">{name}</h2>
           <p className="mt-2.5 max-w-[34rem] text-[17px]/snug">{children}</p>
         </div>
-        <div className="@container mt-auto">{view}</div>
+        <div className="@container mt-auto [-webkit-text-size-adjust:none] [text-size-adjust:none]">{view}</div>
       </a>
     </li>
   );

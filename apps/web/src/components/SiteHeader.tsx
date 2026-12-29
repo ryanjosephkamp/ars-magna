@@ -8,6 +8,10 @@ import { HAS_SERVER } from '../server.ts';
  * one thing the page is for — vertical space — on chrome they have already
  * read.
  *
+ * On a phone the five links share the width there is: each takes what its words
+ * need and an even part of the rest, and the type gives a little on the
+ * narrowest screens. With text set larger, "How it works" takes two lines.
+ *
  * The search page passes `page="/"`, and its wordmark is left out: the h1
  * directly beneath the row already says Ars Magna, and saying it twice in
  * fifty pixels reads as a mistake.
@@ -44,15 +48,15 @@ export function SiteHeader({ page, wide = false }: { page: Page; wide?: boolean 
         )}
 
         <nav aria-label="Pages">
-          <ul className="raised flex items-center justify-between gap-0.5 rounded-[14px] p-1 sm:justify-start">
+          <ul className="raised flex items-stretch gap-0.5 overflow-x-auto rounded-[14px] p-1 sm:overflow-visible">
             {LINKS.map((link) => {
               const current = link.href === page;
               return (
-                <li key={link.href}>
+                <li key={link.href} className="flex-auto sm:flex-none">
                   <a
                     href={link.href}
                     aria-current={current ? 'page' : undefined}
-                    className={`flex min-h-10 items-center rounded-[10px] px-[clamp(0.5rem,2.6vw,0.9rem)] text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 ${
+                    className={`flex h-full min-h-10 items-center justify-center rounded-[10px] px-1 text-center text-[clamp(12.5px,3.65vw,14px)] leading-[1.15] font-semibold tracking-[-0.01em] transition-colors duration-150 sm:px-[0.9rem] sm:whitespace-nowrap ${
                       current ? 'bg-ink text-white' : 'text-ink-soft hover:bg-sunken hover:text-ink'
                     }`}
                   >

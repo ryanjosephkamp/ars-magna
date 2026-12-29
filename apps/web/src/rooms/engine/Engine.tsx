@@ -316,7 +316,7 @@ function Lane({ name, says, share, over }: { name: string; says: ReactNode; shar
       <div className="h-9 overflow-hidden rounded-[8px] bg-black/15">
         <div className={`h-full rounded-[8px] ${over ? 'bg-white' : 'bg-ink'}`} style={{ width: `max(${share > 0 ? '3px' : '0px'}, ${Math.min(100, share * 100)}%)` }} />
       </div>
-      <p className="min-h-[2.8em] text-[15px]/[1.4]">{says}</p>
+      <p className="min-h-[2.8em] text-[15px]/[1.4] [overflow-wrap:anywhere]">{says}</p>
     </div>
   );
 }
@@ -385,7 +385,7 @@ function Race({ text, ask }: { text: string; ask: Ask }) {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         {[...new Set(['dormitory', 'the meaning of life', 'it was the best of times', RACED, own])].map((t) => (
-          <Press key={t} pressed={t === race} onClick={() => setRace(t)} className="max-w-full"><span className="truncate">{t}</span></Press>
+          <Press key={t} pressed={t === race} onClick={() => setRace(t)} className="max-w-full">{t}</Press>
         ))}
       </div>
       <Lane name="Every order of the letters" says={says(heard.orders, all, 'orders')} share={share(heard.orders, all)} over={heard.orders?.over ?? false} />

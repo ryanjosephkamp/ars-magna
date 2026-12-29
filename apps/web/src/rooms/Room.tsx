@@ -71,7 +71,7 @@ export function TextLine({
 }
 
 const BUTTON =
-  'inline-flex min-h-11 items-center justify-center rounded-[10px] border px-4 py-2 text-sm whitespace-nowrap transition-colors duration-150 disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center rounded-[10px] border px-4 py-2 text-center text-sm transition-colors duration-150 disabled:opacity-50';
 
 /** A room's button: the one that does the main thing is filled. */
 export function Press({

@@ -11,7 +11,7 @@ export function Views({ view, onView }: { view: View; onView(view: View): void }
           type="button"
           aria-pressed={v === view}
           onClick={() => onView(v)}
-          className={`min-h-11 rounded-[10px] px-5 text-[15px] font-semibold transition-colors duration-150 sm:min-h-9 ${v === view ? 'bg-ink text-white' : 'text-ink-soft hover:bg-sunken hover:text-ink'}`}
+          className={`min-h-11 rounded-[10px] px-1 text-[15px] font-semibold transition-colors duration-150 sm:min-h-9 sm:px-5 ${v === view ? 'bg-ink text-white' : 'text-ink-soft hover:bg-sunken hover:text-ink'}`}
         >
           {NAMES[v]}
         </button>

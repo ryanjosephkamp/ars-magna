@@ -169,7 +169,7 @@ function Entry({ found, onPick }: { found: Found; onPick: (word: string) => void
         {found.two.some((t) => t.clue) && <p className="mt-3 text-sm text-ink-soft">A word in red is one that WordNet uses to define “{found.text}”, or the other way around.</p>}
         <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
           {everyone > shown && <Press onClick={() => setShown(shown + 100)}>Show {Math.min(100, everyone - shown)} more</Press>}
-          <a href={`/#q=${encodeURIComponent(found.text)}`} className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 py-2 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink">
+          <a href={`/#q=${encodeURIComponent(found.text)}`} className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 py-2 text-center text-sm text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink">
             Any number of words
           </a>
         </div>
