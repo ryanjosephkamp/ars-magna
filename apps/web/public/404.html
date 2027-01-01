@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>No page here — Ars Magna</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f3ec" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- Cloudflare Pages answers a missing address with this page and a 404. Without it, a script that's gone comes back
+         as the front page, and /assets/* in _headers lets a browser keep that for a year. -->
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-content: center;
+        gap: 1rem;
+        padding: 2rem;
+        box-sizing: border-box;
+        background: #f6f3ec;
+        color: oklch(0.2 0.012 285);
+        font: 450 1.125rem/1.5 'Helvetica Neue', Arial, sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 9vw, 4rem);
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      p {
+        margin: 0;
+        max-width: 34rem;
+      }
+      a {
+        color: oklch(0.48 0.185 31);
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>No page here</h1>
+    <p>The address may have changed. <a href="/">Find anagrams</a>, or <a href="/hits">see the ones people liked</a>.</p>
+  </body>
+</html>
