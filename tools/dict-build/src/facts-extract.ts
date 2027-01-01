@@ -18,7 +18,7 @@
 import { createReadStream } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { chain } from 'stream-chain';
-import StreamObject from 'stream-json/streamers/StreamObject.js';
+import { streamObject } from 'stream-json/streamers/stream-object.js';
 
 import type { SpellingFact } from './facts.ts';
 
@@ -52,7 +52,7 @@ async function main(): Promise<void> {
 
   const lines: string[] = [];
   let records = 0;
-  const pipeline = chain([createReadStream(input), StreamObject.withParser()]);
+  const pipeline = chain([createReadStream(input), streamObject.withParserAsStream()]);
   for await (const { key, value } of pipeline as AsyncIterable<{ key: string; value: unknown }>) {
     records++;
     const fact = factOf(value);
