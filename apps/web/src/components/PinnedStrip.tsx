@@ -19,13 +19,13 @@ export function PinnedStrip({ pinned, onUnpin, onCopy, onCopyAll, copied }: Prop
   return (
     <div className="sticky top-0 z-10 -mx-3 mb-1 border-b border-rule-strong bg-ground/95 px-3 py-2.5 backdrop-blur-sm">
       <div className="mb-1.5 flex items-baseline justify-between gap-4">
-        <p className="font-mono text-[11px] tracking-[0.08em] text-ink-faint uppercase">
+        <p className="text-[13px] font-semibold text-ink-soft">
           Kept · {pinned.length}
         </p>
         <button
           type="button"
           onClick={onCopyAll}
-          className={`font-mono text-[11px] underline decoration-rule-strong underline-offset-4
+          className={`font-mono text-[12.5px] underline decoration-rule-strong underline-offset-4
                       transition-colors duration-150 hover:text-accent hover:decoration-accent ${
                         copied === '__pins' ? 'text-accent decoration-accent' : 'text-ink-soft'
                       }`}
@@ -38,7 +38,7 @@ export function PinnedStrip({ pinned, onUnpin, onCopy, onCopyAll, copied }: Prop
         {pinned.map((phrase) => (
           <li key={phrase} className="group flex items-baseline justify-between gap-4">
             <span className="font-display text-lg text-ink">{phrase}</span>
-            <span className="flex shrink-0 gap-3 font-mono text-[11px]">
+            <span className="flex shrink-0 gap-3 font-mono text-[12.5px]">
               <button
                 type="button"
                 onClick={() => onCopy(phrase, phrase)}

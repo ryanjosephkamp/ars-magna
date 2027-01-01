@@ -1,5 +1,6 @@
 import { SECTIONS, type Shelf } from './build.ts';
 import { LIMITS } from '../votes/core.ts';
+import { ATLAS_DATASET } from '../dataset.ts';
 import { SiteFooter } from '../components/SiteFooter.tsx';
 import { SiteHeader } from '../components/SiteHeader.tsx';
 
@@ -17,14 +18,21 @@ export function HowItWorks() {
       <SiteHeader page="/how" />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
         <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">How it works</h1>
+          <h1 className="headline text-ink">How it works</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft">
             Discover lists anagrams that say something about the name, company, product, title, place or phrase their letters came from.
           </p>
         </header>
 
+        <a href="/engine" className="group mb-14 block rounded-[22px] bg-yellow p-6 text-ink sm:p-8">
+          <h2 className="font-display text-3xl group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">How the search works</h2>
+          <p className="mt-2 max-w-prose text-base">
+            Give it a text and watch each step: how 378,881 words are cut to the ones that fit, how the anagrams are counted without being listed, and how the best come first.
+          </p>
+        </a>
+
         <section aria-labelledby="sections-title" className="border-t border-rule-strong pt-8">
-          <h2 id="sections-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="sections-title" className="font-display text-3xl text-ink">
             Three sections
           </h2>
           <dl className="mt-4 divide-y divide-rule border-y border-rule">
@@ -40,7 +48,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="votes-title" className="mt-14">
-          <h2 id="votes-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="votes-title" className="font-display text-3xl text-ink">
             Votes
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -60,7 +68,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="promote-title" className="mt-14">
-          <h2 id="promote-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="promote-title" className="font-display text-3xl text-ink">
             Promote
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -79,7 +87,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="build-title" className="mt-14">
-          <h2 id="build-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="build-title" className="font-display text-3xl text-ink">
             Build
           </h2>
           <div className="mt-4 flex max-w-prose flex-col gap-3 text-sm text-ink-soft">
@@ -102,7 +110,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="check-title" className="mt-14">
-          <h2 id="check-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="check-title" className="font-display text-3xl text-ink">
             The check before voting
           </h2>
           <p className="mt-4 max-w-prose text-sm text-ink-soft">
@@ -113,7 +121,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="stored-title" className="mt-14">
-          <h2 id="stored-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="stored-title" className="font-display text-3xl text-ink">
             What is stored
           </h2>
           <ul className="mt-4 flex max-w-prose list-disc flex-col gap-2 pl-5 text-sm text-ink-soft marker:text-rule-strong">
@@ -143,7 +151,7 @@ export function HowItWorks() {
         </section>
 
         <section aria-labelledby="words-title" className="mt-14">
-          <h2 id="words-title" className="font-display text-3xl tracking-[-0.01em] text-ink">
+          <h2 id="words-title" className="font-display text-3xl text-ink">
             The words
           </h2>
           <p className="mt-4 max-w-prose text-sm text-ink-soft">
@@ -156,6 +164,21 @@ export function HowItWorks() {
             </a>{' '}
             at a pinned revision, plus a short, public list of words this site has
             added, each with its meaning and where it came from. The vocabulary is always something you can look up rather than guess at.
+          </p>
+          <p className="mt-3 max-w-prose text-sm text-ink-soft">
+            The{' '}
+            <a href="/atlas" className="underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent">
+              Atlas
+            </a>{' '}
+            has every one-word and two-word anagram between 116,074 of them{ATLAS_DATASET.published ? ', and it is ' : '.'}
+            {ATLAS_DATASET.published && (
+              <>
+                <a href={ATLAS_DATASET.href} className="underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent">
+                  a dataset on Hugging Face
+                </a>
+                {' too.'}
+              </>
+            )}
           </p>
           <p className="mt-3 max-w-prose text-sm text-ink-soft">
             Apostrophes, hyphens, and other punctuation carry no letters: they are dropped from the text, never required in an anagram, and

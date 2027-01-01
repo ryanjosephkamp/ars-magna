@@ -71,11 +71,11 @@ export function ResultToolbar({
 
   return (
     <div className="border-b border-rule py-3">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6">
+        <div className="col-span-2 flex min-w-0 flex-1 flex-col gap-1.5">
           <label
             htmlFor={filterId}
-            className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
+            className="text-[13px] font-semibold text-ink-soft"
           >
             Filter
           </label>
@@ -91,8 +91,8 @@ export function ResultToolbar({
             placeholder="a word or phrase"
             autoComplete="off"
             spellCheck={false}
-            className="h-[34px] w-full max-w-56 rounded-[3px] border border-rule bg-surface px-2
-                       text-sm transition-colors duration-150 placeholder:text-ink-faint
+            className="h-11 w-full rounded-[10px] border border-rule bg-surface px-2 text-base sm:h-[34px] sm:max-w-56
+                       sm:text-sm transition-colors duration-150 placeholder:text-ink-faint
                        hover:border-rule-strong"
           />
         </div>
@@ -100,7 +100,7 @@ export function ResultToolbar({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor={sortId}
-            className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
+            className="text-[13px] font-semibold text-ink-soft"
           >
             Sort
           </label>
@@ -110,7 +110,7 @@ export function ResultToolbar({
             onChange={(event) =>
               isSortMode(event.target.value) && onSortChange(event.target.value)
             }
-            className="h-[34px] rounded-[3px] border border-rule bg-surface px-2 text-sm text-ink
+            className="h-11 w-full rounded-[10px] border border-rule bg-surface px-2 text-base text-ink sm:h-[34px] sm:w-auto sm:text-sm
                        transition-colors duration-150 hover:border-rule-strong"
           >
             {SORT_MODES.map((mode) => (
@@ -122,10 +122,10 @@ export function ResultToolbar({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+          <span className="text-[13px] font-semibold text-ink-soft">
             Export
           </span>
-          <div className="flex divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+          <div className="flex h-11 divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface sm:h-[34px]">
             {FORMATS.map((format) => (
               <button
                 key={format}
@@ -133,9 +133,9 @@ export function ResultToolbar({
                 onClick={() => onExport(format)}
                 disabled={exporting !== null}
                 aria-label={`Export as ${format.toUpperCase()}`}
-                className="px-2.5 py-1.5 font-mono text-[11px] tracking-wide text-ink-soft
-                           uppercase transition-colors duration-150 hover:bg-accent-wash
-                           hover:text-accent disabled:opacity-40"
+                className="px-0 py-1.5 font-mono text-[11.5px] sm:px-2.5 sm:text-[12.5px] sm:tracking-wide text-ink-soft
+                           uppercase flex-auto transition-colors duration-150 hover:bg-accent-wash
+                           hover:text-accent disabled:opacity-40 sm:flex-none"
               >
                 {exporting === format ? '…' : format}
               </button>
@@ -143,11 +143,11 @@ export function ResultToolbar({
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">Build</span>
+        <div className="col-span-2 flex flex-col gap-1.5">
+          <span className="hidden text-[13px] font-semibold text-ink-soft sm:block">Build</span>
           <a
             href={buildHref(input, '', reading)}
-            className="h-[34px] rounded-[3px] border border-rule bg-surface px-2.5 py-1.5 text-sm text-ink-soft
+            className="grid h-11 place-items-center rounded-[10px] border border-rule bg-surface px-2.5 text-sm text-ink-soft sm:h-[34px]
                        transition-colors duration-150 hover:border-accent hover:bg-accent-wash hover:text-accent"
           >
             Build your own
@@ -155,7 +155,7 @@ export function ResultToolbar({
         </div>
       </div>
 
-      <p className="mt-2.5 font-mono text-[11px] text-ink-faint" aria-live="polite">
+      <p className="mt-2.5 font-mono text-[12.5px] text-ink-faint" aria-live="polite">
         {containing?.label ? (
           <>
             {containing.label}

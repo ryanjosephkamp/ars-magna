@@ -9,7 +9,7 @@ import { useTerms } from '../state/useTerms.ts';
 import { legacyReading } from '../lib/urlState.ts';
 import { googleUrl, type PublicHit } from './build.ts';
 
-const LABEL = 'mb-1.5 font-mono text-[11px] tracking-[0.08em] text-ink-faint uppercase';
+const LABEL = 'mb-1.5 text-[13px] font-semibold text-ink-soft';
 const OUT = 'text-ink-soft underline decoration-rule-strong underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent';
 
 /**

@@ -246,7 +246,7 @@ export function Gallery() {
       <SiteHeader page="/hits" />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
         <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">Discover</h1>
+          <h1 className="headline text-ink">Discover</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft">
             Anagrams worth keeping: every letter of a name, a company, a title, or a place, rearranged into
             something that says something about it.{' '}
@@ -270,14 +270,14 @@ export function Gallery() {
           <>
             {today && (
               <section aria-label="Anagram of the day" className="mb-12 border-y border-rule-strong py-6">
-                <p className="mb-2 font-mono text-[11px] tracking-[0.08em] text-ink-faint uppercase">Today</p>
+                <p className="mb-2 text-[13px] font-semibold text-ink-soft">Today</p>
                 <p className="font-display text-3xl leading-tight text-ink sm:text-4xl">
                   <span className="text-ink-faint">{today.input}</span>
                   <span className="mx-3 text-rule-strong">→</span>
                   {today.display}
                 </p>
                 {today.justification && <p className="mt-2 max-w-prose text-sm text-ink-soft">{today.justification}</p>}
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12.5px]">
                   <VoteButton hit={today} votes={votes} reserve />
                   <RowAction label="Share" active={sharing === 'today'} onClick={() => toggleShare('today')} always />
                   {sharing === 'today' && <ShareActions item={shareable(today)} id="today" copied={copied} onCopy={copy} />}
@@ -287,10 +287,10 @@ export function Gallery() {
 
             <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase" id="category-label">
+                <span className="text-[13px] font-semibold text-ink-soft" id="category-label">
                   Category
                 </span>
-                <div role="radiogroup" aria-labelledby="category-label" className="flex flex-wrap divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+                <div role="radiogroup" aria-labelledby="category-label" className="flex flex-wrap divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface">
                   {(['all', ...CATEGORIES] as const).map((c) => {
                     const active = c === category;
                     const n = c === 'all' ? hits.length : (counts.get(c) ?? 0);
@@ -306,17 +306,17 @@ export function Gallery() {
                         }`}
                       >
                         {c === 'all' ? 'All' : CATEGORY_LABEL[c]}
-                        <span className="ml-1.5 font-mono text-[10px] opacity-60">{n}</span>
+                        <span className="ml-1.5 font-mono text-[11.5px] opacity-60">{n}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase" id="order-label">
+                <span className="text-[13px] font-semibold text-ink-soft" id="order-label">
                   Order
                 </span>
-                <div role="radiogroup" aria-labelledby="order-label" className="flex divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+                <div role="radiogroup" aria-labelledby="order-label" className="flex divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface">
                   {orders.map((o) => {
                     const active = o.order === shownOrder;
                     return (
@@ -338,7 +338,7 @@ export function Gallery() {
               </div>
               {/* At least 10rem wide, so on a phone it takes its own line rather than squeezing beside Order. */}
               <div className="flex min-w-40 flex-1 flex-col gap-1.5">
-                <label htmlFor="hits-filter" className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+                <label htmlFor="hits-filter" className="text-[13px] font-semibold text-ink-soft">
                   Find
                 </label>
                 <input
@@ -348,7 +348,7 @@ export function Gallery() {
                   placeholder="a name or a phrase"
                   autoComplete="off"
                   spellCheck={false}
-                  className="h-[34px] w-full max-w-56 rounded-[3px] border border-rule bg-surface px-2 text-sm transition-colors duration-150 placeholder:text-ink-faint hover:border-rule-strong"
+                  className="h-[34px] w-full max-w-56 rounded-[10px] border border-rule bg-surface px-2 text-sm transition-colors duration-150 placeholder:text-ink-faint hover:border-rule-strong"
                 />
               </div>
             </div>
@@ -363,7 +363,7 @@ export function Gallery() {
                 // rather than leaving rows showing through. On a phone the line runs edge to edge; wider, it keeps
                 // to the column the rows sit in. Only the hairline and Top change once pinned, and both keep their
                 // space, so pinning moves nothing.
-                className={`sticky top-0 z-[var(--z-sticky)] -mx-6 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b bg-ground px-6 sm:mx-0 sm:px-0 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 font-mono text-[11px] text-ink-faint transition-colors duration-150 ${
+                className={`sticky top-0 z-[var(--z-sticky)] -mx-6 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b bg-ground px-6 sm:mx-0 sm:px-0 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 font-mono text-[12.5px] text-ink-faint transition-colors duration-150 ${
                   pinned ? 'border-rule' : 'border-transparent'
                 }`}
               >
@@ -412,10 +412,10 @@ export function Gallery() {
                     style={{ scrollMarginTop: barHeight + JUMP_GAP }}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <h2 id={titleId} className="font-display text-3xl tracking-[-0.01em] text-ink sm:text-4xl">
+                      <h2 id={titleId} className="font-display text-3xl text-ink sm:text-4xl">
                         {section.label}
                       </h2>
-                      <span className="font-mono text-[11px] text-ink-faint">{shown.length === total ? total : `${shown.length} of ${total}`}</span>
+                      <span className="font-mono text-[12.5px] text-ink-faint">{shown.length === total ? total : `${shown.length} of ${total}`}</span>
                     </div>
                     <p className="mt-1 mb-4 max-w-prose text-sm text-ink-soft">{section.note}</p>
                     {shown.length > 0 ? (
@@ -440,13 +440,13 @@ export function Gallery() {
                                   aria-expanded={isOpened}
                                   aria-controls={isOpened ? detailsId : undefined}
                                   onClick={() => toggleOpened(hit.id)}
-                                  className="-mx-1.5 rounded-[3px] px-1.5 text-left font-display text-2xl leading-snug text-ink transition-colors duration-150 hover:bg-sunken focus-visible:bg-sunken"
+                                  className="-mx-1.5 rounded-[10px] px-1.5 text-left font-display text-2xl leading-snug text-ink transition-colors duration-150 hover:bg-sunken focus-visible:bg-sunken"
                                 >
                                   <span className="text-ink-faint">{hit.input}</span>
                                   <span className="mx-3 text-rule-strong">→</span>
                                   {hit.display}
                                 </button>
-                                <span className="flex shrink-0 items-center gap-3 font-mono text-[11px]">
+                                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12.5px] md:shrink-0 md:flex-nowrap">
                                   {/* A row whose terms are not all words of the dictionary says which
                                       classes they come from; the panel says what each term is. */}
                                   {hitClasses(hit).length > 0 && (
@@ -470,7 +470,7 @@ export function Gallery() {
                                   <ShareActions item={shareable(hit)} id={hit.id} copied={copied} onCopy={copy} />
                                 </div>
                               )}
-                              {hit.submitter && <p className="mt-1 font-mono text-[11px] text-ink-faint">found by {hit.submitter}</p>}
+                              {hit.submitter && <p className="mt-1 font-mono text-[12.5px] text-ink-faint">found by {hit.submitter}</p>}
                             </li>
                           );
                         })}
@@ -484,7 +484,7 @@ export function Gallery() {
                         aria-expanded={open}
                         aria-controls={listId}
                         onClick={(e) => toggleFold(section.shelf, open, e.currentTarget)}
-                        className="mt-4 rounded-[3px] border border-rule bg-surface px-3 py-1.5 text-sm text-ink-soft transition-colors duration-150 hover:border-accent hover:bg-accent-wash hover:text-accent"
+                        className="mt-4 rounded-[10px] border border-rule bg-surface px-3 py-1.5 text-sm text-ink-soft transition-colors duration-150 hover:border-accent hover:bg-accent-wash hover:text-accent"
                       >
                         {open ? 'Show fewer' : `Show all ${shown.length}`}
                       </button>

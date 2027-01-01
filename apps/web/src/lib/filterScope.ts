@@ -24,7 +24,7 @@
  * one the list pages, jumps and opens rows with, and for at most
  * `FILTER_COUNT_LIMIT_MS`; past it the line gives the floor it reached.
  */
-import { formatCount, type Query } from '@ars-magna/engine';
+import { formatCount, totalKind, type Query } from '@ars-magna/engine';
 
 import type { TextCount } from './textCount.ts';
 
@@ -82,7 +82,7 @@ export function filterScope(options: {
 }): FilterScope {
   const { filter, loaded, total, letters, mustInclude, mustExclude = [], known } = options;
   if (filter.trim().length === 0) return { kind: 'all' };
-  const exact = total.startsWith('>') ? null : Number(total);
+  const exact = totalKind(total) === 'exact' ? Number(total) : null;
   const everyLoaded = exact !== null && loaded >= exact;
   const words = engineWords(filter, letters, mustInclude, mustExclude, known);
   if (words) return { kind: 'must-include', words, everyLoaded };
@@ -125,7 +125,7 @@ function engineWords(
  */
 export function loadsRest(options: { filter: string; loaded: number; total: string; limit?: number }): boolean {
   const { filter, loaded, total, limit = AUTO_LOAD_LIMIT } = options;
-  if (filter.trim().length === 0 || total.startsWith('>')) return false;
+  if (filter.trim().length === 0 || totalKind(total) !== 'exact') return false;
   const exact = Number(total);
   return loaded < exact && exact < limit;
 }
@@ -182,6 +182,8 @@ export function containingLine(count: TextCount, total: string, words: readonly 
       return containingLabel(count.total, total, words);
     case 'floor':
       return containingLabel(`>${count.total}`, total, words);
+    case 'about':
+      return containingLabel(`~${count.total}`, total, words);
     case 'too-long': {
       const seconds = limitMs / 1000;
       return `Counting which of ${formatCount(total)} contain ${quoted(words)} stopped after ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;

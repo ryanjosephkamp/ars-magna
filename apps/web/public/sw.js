@@ -24,8 +24,7 @@
  *
  * Bumping `CACHE` makes the next activation delete the previous cache, and with
  * it anything stale a returning visitor still holds. `offline.ts` fills the
- * same cache and names it too; the two must match. v3 replaced v2, whose page
- * shells were redirected responses no navigation could use.
+ * same cache and names it too; the two must match.
  *
  * Filling the cache is the page's job (see `warmCache` in `offline.ts`), because
  * two of the files that matter most can never be captured here: everything on a
@@ -33,27 +32,10 @@
  * script request bypasses the `fetch` handler entirely. The page knows the real
  * filenames from `precache.json` and can simply put them in.
  */
-const CACHE = 'ars-magna-v3';
+const CACHE = 'ars-magna-v4';
 const SHELL = '/index.html';
-const HITS_SHELL = '/hits.html';
-const BUILD_SHELL = '/build.html';
-const HOW_SHELL = '/how.html';
-
-/**
- * Which page a navigation belongs to: the gallery and its per-hit pages, Build,
- * how Discover works, or the search.
- *
- * Cloudflare Pages serves `/hits`, `/build` and `/how` from the `.html` files,
- * and those extensionless addresses are what the site links to, so both
- * spellings have to reach the same shell. It matters only offline, but offline
- * this is the only thing deciding which page the reader gets.
- */
-function shellFor(pathname) {
-  if (pathname === '/how' || pathname === HOW_SHELL) return HOW_SHELL;
-  if (pathname === '/build' || pathname === BUILD_SHELL) return BUILD_SHELL;
-  if (pathname === '/hits' || pathname === HITS_SHELL || pathname.startsWith('/hits/')) return HITS_SHELL;
-  return SHELL;
-}
+/** Every page beside the search, as `src/pages.ts` lists them. */
+const PAGES = ['hits', 'build', 'how', 'rooms', 'strands', 'atlas', 'sealed', 'turnabout', 'sonnet', 'every', 'engine'];
 
 /**
  * The shell a navigation's own response is, or null when it is some other
@@ -64,10 +46,21 @@ function shellFor(pathname) {
 function ownShell(pathname) {
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   if (path === '/' || path === SHELL) return SHELL;
-  if (path === '/hits' || path === HITS_SHELL) return HITS_SHELL;
-  if (path === '/build' || path === BUILD_SHELL) return BUILD_SHELL;
-  if (path === '/how' || path === HOW_SHELL) return HOW_SHELL;
-  return null;
+  const page = PAGES.find((name) => path === `/${name}` || path === `/${name}.html`);
+  return page === undefined ? null : `/${page}.html`;
+}
+
+/**
+ * Which page a navigation belongs to offline: its own, the gallery for a
+ * per-hit page, or the search.
+ *
+ * Cloudflare Pages serves `/hits`, `/build` and the rest from the `.html`
+ * files, and those extensionless addresses are what the site links to, so both
+ * spellings have to reach the same shell. It matters only offline, but offline
+ * this is the only thing deciding which page the reader gets.
+ */
+function shellFor(pathname) {
+  return ownShell(pathname) ?? (pathname.startsWith('/hits/') ? '/hits.html' : SHELL);
 }
 
 /**
@@ -80,6 +73,8 @@ function strategyFor(pathname, mode) {
   // Storage bucket. Caching them again here would double 2.2 MB of storage for
   // no benefit.
   if (pathname.startsWith('/dict/')) return 'bypass';
+  // So are the atlas's, which its page fetches the first time it is opened.
+  if (pathname.startsWith('/atlas-data/')) return 'bypass';
   // Votes are live. A cached count would be wrong the moment anyone voted, and
   // offline there is nothing to vote with.
   if (pathname.startsWith('/api/')) return 'bypass';

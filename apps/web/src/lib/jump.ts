@@ -1,3 +1,5 @@
+import { totalDigits } from '@ars-magna/engine/protocol';
+
 /**
  * The "Go to" field: turning what someone typed into a result index, once.
  *
@@ -16,7 +18,7 @@
 export function parseJumpTarget(value: string, total: string): bigint | null {
   const digits = value.replace(/[^0-9]/g, '');
   if (digits.length === 0) return null;
-  const max = BigInt(total.replace('>', ''));
+  const max = BigInt(totalDigits(total));
   const position = BigInt(digits);
   if (position < 1n || position > max) return null;
   return position - 1n;

@@ -28,11 +28,11 @@ export function Tray({ tray, selected, onInsert }: { tray: readonly TrayLetter[]
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onInsert(letter)}
               aria-label={over ? `Add ${letter}, ${-left} too many` : `Add ${letter}, ${left} left`}
-              className={`flex items-baseline gap-1 rounded-[2px] px-1.5 py-1 transition-colors duration-150
+              className={`flex items-baseline gap-1 rounded-md px-1.5 py-1 transition-colors duration-150
                           hover:bg-accent-wash ${tone}`}
             >
               <span className={`font-display text-2xl leading-none ${marked ? 'underline decoration-2 underline-offset-4' : ''}`}>{letter}</span>
-              <span className="font-mono text-[11px] tabular-nums">{over ? `+${-left}` : left}</span>
+              <span className="font-mono text-[12.5px] tabular-nums">{over ? `+${-left}` : left}</span>
             </button>
           </li>
         );

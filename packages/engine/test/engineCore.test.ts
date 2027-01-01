@@ -11,14 +11,14 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-import { EngineCore, parseTag } from '../src/engineCore.ts';
-import { DEFAULT_QUERY, type ClassName, type Query, type Response } from '../src/protocol.ts';
+import { EngineCore } from '../src/engineCore.ts';
+import { DEFAULT_QUERY, totalDigits, totalKind, type ClassName, type Query, type Response } from '../src/protocol.ts';
 import { encodeClasses } from '../../../tools/dict-build/src/format.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
 const dictDir = resolve(repoRoot, 'apps/web/public/dict');
-const wasmPath = resolve(repoRoot, 'packages/engine/src/wasm/anagram_bg.wasm');
+const wasmPath = resolve(repoRoot, 'packages/engine/src/magna.wasm');
 
 const built = existsSync(resolve(dictDir, 'manifest.json')) && existsSync(wasmPath);
 
@@ -49,6 +49,9 @@ class Collector {
     this.messages = [];
   }
 }
+
+/** A row by its letters alone: which spelling of a word it shows depends on what reads best beside the others. */
+const lettersOfRow = (row: readonly string[]) => row.map((w) => [...w].sort().join('')).sort().join(' ');
 
 const rowsOf = (p: Collector) => p.all('batch').flatMap((b) => b.rows.map((r) => [...r].sort()));
 
@@ -85,7 +88,8 @@ describe.skipIf(!built)('EngineCore', () => {
     const looking = replacement.handle({ k: 'lookup', id: 3, word: 'dormitory', tier: 'standard' });
     await Promise.all([loading, counting, looking]);
     expect(fresh.all('error')).toEqual([]);
-    expect(fresh.messages.map((m) => m.k)).toEqual(['ready', 'count', 'lookup']);
+    expect(fresh.messages[0]!.k).toBe('ready');
+    expect(fresh.messages.map((m) => m.k).sort()).toEqual(['count', 'lookup', 'ready']);
     expect(fresh.last('count')?.total).toBe('115');
   });
 
@@ -278,7 +282,7 @@ describe.skipIf(!built)('EngineCore', () => {
     // small enough to enumerate exhaustively, and asserts that it did.
     const at = async (minWordLen: number, maxWords: number) => {
       const p = await solve('astronomer', { tier: 'common', minWordLen, maxWords }, 20_000);
-      const rows = rowsOf(p).map((r) => r.join(' '));
+      const rows = rowsOf(p).map(lettersOfRow);
       expect(rows).toHaveLength(Number(p.last('count')!.total));
       return new Set(rows);
     };
@@ -296,9 +300,7 @@ describe.skipIf(!built)('EngineCore', () => {
   it('restricts results to the selected tier', async () => {
     const at = async (tier: Query['tier']) =>
       new Set(
-        rowsOf(await solve('ryanjosephkamp', { tier, minWordLen: 3, maxWords: 3 }, 2000)).map((r) =>
-          r.join(' '),
-        ),
+        rowsOf(await solve('ryanjosephkamp', { tier, minWordLen: 3, maxWords: 3 }, 200_000)).map(lettersOfRow),
       );
     const common = await at('common');
     const full = await at('full');
@@ -340,18 +342,17 @@ describe.skipIf(!built)('EngineCore', () => {
   it('reports more than 127 of one letter as an error, not as one empty result', async () => {
     const under = await solve('a'.repeat(127) + 'dormitory', { minWordLen: 2 }, 5);
     expect(under.last('error')).toBeUndefined();
-    expect(Number(under.last('count')!.total)).toBeGreaterThan(0);
+    expect(BigInt(totalDigits(under.last('count')!.total))).toBeGreaterThan(0n);
 
     const over = await solve('a'.repeat(128) + 'dormitory', { minWordLen: 2 }, 5);
     expect(over.last('error')!.code).toBe('TOO_MANY_REPEATS');
     expect(over.last('count')).toBeUndefined();
   });
 
-  it('says so when the search runs out of budget instead of results', async () => {
-    // A node budget this small guarantees the search is cut off. The engine must
-    // report the count as a floor and mark the batch truncated — presenting a
-    // budget-limited count as exact would be the site lying about the one number
-    // it exists to produce.
+  it('says so when the count is an estimate', async () => {
+    // With a budget this small there is no time to count. The engine must mark
+    // the total as an estimate and the list as incomplete — presenting either
+    // as exact would be the site lying about the one number it exists to produce.
     port.reset();
     await core.handle({
       k: 'solve',
@@ -361,19 +362,21 @@ describe.skipIf(!built)('EngineCore', () => {
       maxNodes: 200,
     });
 
-    expect(port.last('count')!.total.startsWith('>')).toBe(true);
+    const total = port.last('count')!.total;
+    expect(totalKind(total)).toBe('about');
     expect(port.last('batch')!.truncated).toBe(true);
-    // Truncated implies done: more answers exist, but no further page can
-    // reach them — a re-page walks to the same budget and returns nothing,
-    // at the full cost of the budget each time. The truncated flag is what
-    // tells the interface to say the list is incomplete.
-    expect(port.last('batch')!.done).toBe(true);
+    expect(port.last('batch')!.rows.length).toBeGreaterThan(0);
+    // The estimate is close to what counting gives.
+    const exact = (await solve('conversationalpiece', { minWordLen: 3 }, 0)).last('count')!.total;
+    expect(totalKind(exact)).toBe('exact');
+    expect(Math.abs(Number(totalDigits(total)) / Number(exact) - 1)).toBeLessThan(0.1);
 
-    // And a page request after that yields nothing further and stays done.
+    // A page past the answers found has nothing in it, and says it is the end.
     port.reset();
-    await core.handle({ k: 'page', id: 41, offset: 0, len: 50 });
-    expect(port.last('batch')!.done).toBe(true);
-    expect(port.last('batch')!.truncated).toBe(true);
+    await core.handle({ k: 'solve', id: 42, query: { ...DEFAULT_QUERY, input: 'conversationalpiece', minWordLen: 3 }, first: 50, maxNodes: 200 });
+    port.reset();
+    await core.handle({ k: 'page', id: 43, offset: 100_000, len: 50 });
+    expect(port.last('batch')).toMatchObject({ rows: [], done: true, truncated: true });
   });
 
   it('reports an exact count and a finished list when it does complete', async () => {
@@ -400,8 +403,8 @@ describe.skipIf(!built)('EngineCore', () => {
     expect(rowsOf(pinned)).toHaveLength(11);
     // A word that fits the letters but is in no anagram of them.
     expect((await count(91, ['amebiasis']))[0]).toMatchObject({ k: 'count', total: '0' });
-    // A floor when the budget runs out, as a search's count is.
-    expect(((await count(92, ['shamed'], 1))[0] as { total: string }).total.startsWith('>')).toBe(true);
+    // An estimate when the budget runs out, as a search's count is.
+    expect(totalKind(((await count(92, [], 1))[0] as { total: string }).total)).toBe('about');
     // Refusals come back as the search's do.
     expect((await count(93, ['zzzzz']))[0]).toMatchObject({ k: 'error', id: 93, code: 'UNKNOWN_WORD' });
     expect((await count(94, ['elephant']))[0]).toMatchObject({ k: 'error', id: 94, code: 'NOT_A_SUBSET' });
@@ -419,6 +422,61 @@ describe.skipIf(!built)('EngineCore', () => {
     expect(page.id).toBe(2);
     expect(page.rows).toHaveLength(5);
     expect([...page.rows[1]!].sort().join(' ')).toBe(expected);
+  });
+
+  it('puts the answers that say something first, and still lists every answer once', async () => {
+    const first = rowsOf(await solve('the meaning of life', {}, 10));
+    // None of the first ten leans on a word nobody knows.
+    port.reset();
+    await core.handle({ k: 'zipf', id: 130, words: [...new Set(first.flat())] });
+    for (const byte of port.last('zipf')!.zipf) expect(byte).toBeGreaterThan(90);
+
+    // The best ones come first and all the others after them, none missing and none twice.
+    const p = await solve('astronomers', {}, 50);
+    const total = Number(p.last('count')!.total);
+    expect(total).toBeGreaterThan(2500);
+    port.reset();
+    await core.handle({ k: 'collect', id: 131, limit: total + 10 });
+    const all = port.last('collected')!;
+    expect(all.complete).toBe(true);
+    expect(all.rows).toHaveLength(total);
+    expect(new Set(all.rows.map(lettersOfRow)).size).toBe(total);
+  });
+
+  it('leaves off a search when a newer one comes, and answers the newer one', async () => {
+    port.reset();
+    const older = core.handle({ k: 'solve', id: 140, query: { ...DEFAULT_QUERY, input: 'it was the best of times it was the worst of times' }, first: 50 });
+    const newer = core.handle({ k: 'solve', id: 141, query: { ...DEFAULT_QUERY, input: 'dormitory' }, first: 50 });
+    expect(port.messages.map((m) => m.k === 'heard' && m.id)).toContain(141);
+    await Promise.all([older, newer]);
+    expect(port.all('solved').map((m) => m.id)).toEqual([141]);
+    expect(port.all('error')).toEqual([]);
+    expect(port.last('count')!.total).toBe('115');
+    // Stopped, it sends nothing more.
+    port.reset();
+    const running = core.handle({ k: 'solve', id: 142, query: { ...DEFAULT_QUERY, input: 'a gentleman of leisure in the park' }, first: 50 });
+    await core.handle({ k: 'stop', id: 143 });
+    await running;
+    expect(port.all('solved')).toEqual([]);
+  });
+
+  it('says which words can go next, and how many ways there are from each', async () => {
+    port.reset();
+    await core.handle({ k: 'next', id: 150, query: { ...DEFAULT_QUERY, input: 'dormitor y' }, limit: 1000 });
+    const next = port.last('next')!;
+    expect(next.ways).toBe('116');
+    const ways = new Map(next.words.map((w) => [w.word, w.ways]));
+    // Every word offered can be finished, and its ways are what a search that must include it counts.
+    for (const word of ['dirty', 'room', 'moor']) {
+      if (!ways.has(word)) continue;
+      const counted = await solve('dormitor y', { mustInclude: [word] }, 0);
+      expect(counted.last('count')!.total).toBe(ways.get(word));
+    }
+    expect(ways.has('dirty')).toBe(true);
+    expect([...ways.values()].every((n) => BigInt(n) > 0n)).toBe(true);
+    port.reset();
+    await core.handle({ k: 'finish', id: 151, query: { ...DEFAULT_QUERY, input: 'dormitory', mustInclude: ['dirty'] }, limit: 5 });
+    expect(port.last('collected')!.rows[0]).toEqual(['dirty', 'room']);
   });
 
   it('takes Must exclude words out of the dictionary for one query, and counts exactly', async () => {
@@ -731,15 +789,5 @@ describe.skipIf(!built)('EngineCore with the term classes', () => {
     expect(await lookup('eiffel', ['names'])).toMatchObject({ found: true, termClass: 'names' });
     // Nothing has it, whatever is asked for.
     expect(await lookup('qzx', ['blends', 'names'])).toMatchObject({ found: false });
-  });
-
-  it('parses a packed tag line as the engine writes it', () => {
-    expect(parseTag('')).toBeNull();
-    expect(parseTag('$:s|leet -|hake$ x')).toEqual({ reading: { $: 's' }, classes: ['leet', null], written: ['hake$', 'x'] });
-    expect(parseTag('|shorthand shorthand - blends|1 2 link b8')).toEqual({
-      reading: {},
-      classes: ['shorthand', 'shorthand', null, 'blends'],
-      written: ['1', '2', 'link', 'b8'],
-    });
   });
 });

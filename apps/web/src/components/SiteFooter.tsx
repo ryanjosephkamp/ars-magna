@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DictCounts } from '@ars-magna/engine';
+import { ATLAS_DATASET } from '../dataset.ts';
 
 type Link = {
   readonly label: string;
@@ -28,6 +29,8 @@ const DICTIONARY_LINKS: Link[] = [
     href: 'https://huggingface.co/datasets/ryanjosephkamp/ars-magna-vocabulary',
     note: "this site's own words",
   },
+  { label: 'Word atlas', href: '/atlas', note: 'which words turn into which' },
+  ...(ATLAS_DATASET.published ? [{ label: 'Atlas dataset', href: ATLAS_DATASET.href, note: 'on Hugging Face' }] : []),
 ];
 
 const HITS_LINKS: Link[] = [
@@ -122,12 +125,12 @@ function LinkButton({ link }: { link: Link }) {
       href={link.href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className="group flex items-baseline gap-2 rounded-[3px] border border-rule bg-surface px-3
+      className="group flex items-baseline gap-2 rounded-[10px] border border-rule bg-surface px-3
                  py-1.5 text-sm text-ink-soft transition-colors duration-150 hover:border-accent
                  hover:bg-accent-wash hover:text-accent"
     >
       <span className="font-medium">{link.label}</span>
-      <span className="font-mono text-[10px] text-ink-faint transition-colors duration-150 group-hover:text-accent">
+      <span className="font-mono text-[11.5px] text-ink-faint transition-colors duration-150 group-hover:text-accent">
         {link.note}
       </span>
     </a>
@@ -216,7 +219,7 @@ function Credit({ href, children }: { href: string; children: ReactNode }) {
 function Group({ title, links }: { title: string; links: readonly Link[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+      <h2 className="text-[13px] font-semibold text-ink-soft">
         {title}
       </h2>
       <div className="flex flex-wrap gap-2">
@@ -263,7 +266,7 @@ export function SiteFooter({
           .
         </p>
         {counts && (
-          <p className="mt-2 font-mono text-[11px]">
+          <p className="mt-2 font-mono text-[12.5px]">
             {counts.full.toLocaleString()} words · {counts.signatures.toLocaleString()} anagram
             classes
             {candidates > 0 && <> · {candidates.toLocaleString()} usable here</>}

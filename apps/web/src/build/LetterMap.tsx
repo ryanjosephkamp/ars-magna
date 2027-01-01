@@ -4,7 +4,7 @@ import { NO_READING, type Reading } from '@ars-magna/engine';
 
 import { MAP_LIMIT, letterMap, mapFits } from '../lib/letterMap.ts';
 
-const LABEL = 'text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase';
+const LABEL = 'text-[13px] font-semibold text-ink-soft';
 /** The selected letter, as the read-back lines mark it: the accent, and an underline that does not depend on colour. */
 const MARKED = 'text-accent underline decoration-2 underline-offset-4';
 /** How far apart the two lines sit, in pixels: the room the lines run through. */
@@ -91,7 +91,7 @@ export function LetterMap({
         <span
           key={i}
           onClick={c.letters ? () => pick(c.letters) : undefined}
-          className={`${tone} ${c.letters ? 'cursor-pointer rounded-[2px] transition-colors duration-150 hover:bg-accent-wash' : ''}`}
+          className={`${tone} ${c.letters ? 'cursor-pointer rounded-md transition-colors duration-150 hover:bg-accent-wash' : ''}`}
         >
           {/* A line break in the box would break the map's two lines; it reads as a space here. */}
           {/\s/.test(c.char) ? ' ' : c.char}

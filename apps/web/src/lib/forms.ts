@@ -8,12 +8,20 @@
  * everything that goes back out (Promote, the filter, Build's checks) starts
  * from the letters again or folds the form back to them. Pure.
  */
-import type { DictForm } from '@ars-magna/engine';
+import type { DictForm, EngineStatus } from '@ars-magna/engine';
 
 /** The forms by the word they spell, in the order the dictionary lists them. */
 export type Forms = ReadonlyMap<string, readonly DictForm[]>;
 
 export const NO_FORMS: Forms = new Map();
+
+const read = new WeakMap<readonly DictForm[], Forms>();
+/** The forms an engine has, by what it says of itself. */
+export function formsIn(status: EngineStatus): Forms {
+  if (status.state !== 'ready') return NO_FORMS;
+  if (!read.has(status.forms)) read.set(status.forms, formsFrom(status.forms));
+  return read.get(status.forms)!;
+}
 
 export function formsFrom(list: readonly DictForm[]): Forms {
   const map = new Map<string, DictForm[]>();

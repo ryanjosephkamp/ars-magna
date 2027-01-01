@@ -4,6 +4,7 @@ import type { ClassName } from '@ars-magna/engine';
 import type { PromotionsBody } from '../votes/api.ts';
 import { promotionKey } from '../votes/core.ts';
 import { withCount, withVote, type Tally } from '../votes/state.ts';
+import { ask } from '../server.ts';
 import { ActionProblem, type Pass } from './usePass.ts';
 
 /** `open`: counts show and Promote works. `closed`: counts show, promotions are paused. `unavailable`: nothing about promotions shows. */
@@ -82,7 +83,7 @@ export function usePromotions(
     let live = true;
     const timer = setTimeout(() => {
       // The characters are the pool's, so `&`, `+` and `#` have to be encoded.
-      fetch(`/api/promotions?letters=${encodeURIComponent(letters)}&voter=${voter}`, { cache: 'no-store' })
+      ask(`/api/promotions?letters=${encodeURIComponent(letters)}&voter=${voter}`, { cache: 'no-store' })
         .then((r) => (r.ok ? (r.json() as Promise<PromotionsBody>) : Promise.reject(new Error(String(r.status)))))
         .then((body) => {
           if (!live || lettersRef.current !== letters) return;

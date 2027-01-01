@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SELF, fullReading, isTextItself, readItems, type ClassName, type Reading, type Tier } from '@ars-magna/engine';
+import { DEFAULT_QUERY, SELF, fullReading, isTextItself, readItems, type ClassName, type Reading, type Tier } from '@ars-magna/engine';
 
 import { CheckToast } from '../components/CheckToast.tsx';
 import { ReadingLines } from '../components/ReadingLines.tsx';
@@ -19,19 +19,25 @@ import { usePass } from '../state/usePass.ts';
 import { usePublishedHits } from '../state/usePublishedHits.ts';
 import { useTextCounts } from '../state/useTextCount.ts';
 import { Analysis } from './Analysis.tsx';
+import { Drafts } from './Drafts.tsx';
+import { Next } from './Next.tsx';
+import { Picture } from './Picture.tsx';
+import { Swap } from './Swap.tsx';
 import { Submit } from './Submit.tsx';
 import { Tray } from './Tray.tsx';
+import { useHistory, type Pair } from './useHistory.ts';
 
 const ISSUE_FORM = 'https://github.com/ryanjosephkamp/ars-magna/issues/new?template=submit-anagram.yml';
 
-const LABEL = 'text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase';
+const TOOL = 'min-h-11 rounded-[10px] border border-rule bg-surface px-3.5 text-sm text-ink-soft transition-colors duration-150 hover:border-rule-strong hover:text-ink disabled:opacity-40 disabled:hover:border-rule disabled:hover:text-ink-soft sm:min-h-9';
+const LABEL = 'text-[13px] font-semibold text-ink-soft';
 /** A read-back line under a box: what was typed, in type, where single letters can be marked. */
 const READ_BACK = 'font-display text-xl leading-snug break-words whitespace-pre-wrap text-ink-soft print:hidden';
 /** The letter the reader has selected, wherever it is marked: the accent, and an underline that does not depend on colour. */
 const MARKED = 'text-accent underline decoration-2 underline-offset-4';
 
 const BOX =
-  'font-display field-sizing-content min-h-[3.25rem] w-full resize-none border-0 border-b border-rule bg-transparent pb-2 text-3xl leading-tight tracking-tight text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-4xl';
+  'font-display field-sizing-content min-h-[3.25rem] w-full resize-none border-0 border-b border-rule bg-transparent pb-2 text-3xl leading-tight text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint focus:border-accent sm:text-4xl';
 
 /**
  * Build an anagram: type a text, see its letters, type an anagram of it and
@@ -206,15 +212,48 @@ export function BuildPage() {
   const anagramVerdict = itself ? TEXT_ITSELF : verdict(l);
   const skippedInAnagram = l.anagram.skipped.length;
 
+  const open = useCallback((pair: Pair) => {
+    setText(pair.text);
+    setAnagram(pair.anagram);
+  }, []);
+  const { undo, redo, canUndo, canRedo } = useHistory({ text, anagram }, open);
+
+  // The words said in the order that reads best, by the search's own grammar.
+  const [ordering, setOrdering] = useState<string | null>(null);
+  const { finish, place } = dictionary;
+  const order = async () => {
+    const [row] = await finish({ ...DEFAULT_QUERY, input: [...words.join('')].join(' '), minWordLen: 1, tier, classes, mustInclude: words }, 1).catch(() => []);
+    if (!row || [...row].sort().join() !== [...words].sort().join()) return setOrdering('That one can’t be put in order here.');
+    // The words are put back as they were typed, only moved.
+    const typed = anagram.split(/\s+/).filter(Boolean);
+    const moved = row.map((word) => typed.splice(typed.findIndex((t) => wordsOf(t)[0] === word), 1)[0] ?? word).join(' ');
+    if (moved === anagram.trim()) return setOrdering('It already reads best this way.');
+    setOrdering(null);
+    setAnagram(moved);
+  };
+  useEffect(() => setOrdering(null), [text, anagram]);
+
+  // Its number in the full list of the text's anagrams, which is the same for any order of its words.
+  const [number, setNumber] = useState<{ of: string; at: bigint } | null>(null);
+  const listed = l.match && !itself && known.kind === 'known' && classes.length === 0 && dictionary.status.state === 'ready';
+  const key = `${tier} ${l.text.letters} ${words.join(' ')}`;
+  useEffect(() => {
+    if (!listed) return;
+    let live = true;
+    place({ ...DEFAULT_QUERY, input: text, tier, reading }, words).then((found) => live && found && setNumber({ of: key, at: found.at }), () => {});
+    return () => { live = false; };
+  }, [listed, key, place]); // eslint-disable-line react-hooks/exhaustive-deps
+  const links = new URLSearchParams({ t: text.trim(), a: anagram.trim() });
+
   return (
     <div className="min-h-dvh">
       <SiteHeader page="/build" />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 sm:pt-24">
         <header className="mb-12">
-          <h1 className="font-display text-5xl tracking-[-0.02em] text-ink sm:text-6xl">Build an anagram</h1>
+          <h1 className="headline text-ink">Build an anagram</h1>
           <p className="mt-2 max-w-prose text-sm text-ink-soft print:hidden">
             Type a text, then type an anagram of it. The page checks that every letter is used exactly once and that every
-            word is in the dictionary you choose.
+            word is in the dictionary you choose, and says which words can still go next.
           </p>
         </header>
 
@@ -253,7 +292,7 @@ export function BuildPage() {
 
         <section aria-labelledby={`${id}-letters`} className="mt-8 flex flex-col gap-1.5 print:hidden">
           <h2 id={`${id}-letters`} className={LABEL}>
-            Letters <span className="font-mono tracking-normal normal-case">· tap one to add it</span>
+            Letters <span className="font-normal text-ink-faint">· tap one to add it</span>
           </h2>
           <Tray tray={l.tray} selected={selected} onInsert={insert} />
         </section>
@@ -302,7 +341,21 @@ export function BuildPage() {
               </span>
             )}
           </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
+            <button type="button" onClick={undo} disabled={!canUndo} className={TOOL}>Undo</button>
+            <button type="button" onClick={redo} disabled={!canRedo} className={TOOL}>Redo</button>
+            <button type="button" onClick={() => void order()} disabled={words.length < 2 || dictionary.status.state !== 'ready'} className={TOOL}>Best order</button>
+            <button type="button" onClick={() => open({ text: anagram, anagram: text })} disabled={!anagram.trim()} className={TOOL}>Trade places</button>
+            <button type="button" onClick={() => setAnagram('')} disabled={!anagram} className={TOOL}>Clear</button>
+            {ordering && <span role="status" className="text-sm text-ink-soft">{ordering}</span>}
+          </div>
         </section>
+
+        <Swap letters={l.text.letters} anagram={anagram} match={l.match} tier={tier} classes={classes} dictionary={dictionary} label={LABEL} onChange={setAnagram} />
+
+        {l.text.letters.length > 0 && !l.match && (
+          <Next letters={l.text.letters} anagram={anagram} tier={tier} classes={classes} dictionary={dictionary} label={LABEL} onChange={setAnagram} />
+        )}
 
         <section aria-label="Checks" className="mt-10 flex flex-col gap-5 border-t border-rule pt-6">
           <div className="flex flex-wrap items-end gap-x-8 gap-y-5 self-start print:hidden">
@@ -318,6 +371,14 @@ export function BuildPage() {
               <dt className="text-ink-soft">Words known</dt>
               <dd className={`font-mono text-[13px] ${known.kind === 'unknown' ? 'text-accent' : 'text-ink'}`}>{knownLabel}</dd>
             </div>
+            {listed && number?.of === key && (
+              <div className="grid grid-cols-[8rem_1fr] items-baseline gap-4">
+                <dt className="text-ink-soft">Its number</dt>
+                <dd className="font-mono text-[13px] text-ink">
+                  {(number.at + 1n).toLocaleString('en-US')}{/^\d+$/.test(exportTotal(textCount) ?? '') && ` of ${BigInt(exportTotal(textCount)!).toLocaleString('en-US')}`}, in dictionary order
+                </dd>
+              </div>
+            )}
           </dl>
         </section>
 
@@ -333,17 +394,31 @@ export function BuildPage() {
           onSelect={setPicked}
         />
 
+        {l.match && !itself && (
+          <>
+            <Picture text={text} anagram={anagram} reading={reading} label={LABEL} />
+            <nav aria-label="Take it to a room" className="mt-8 flex flex-wrap items-center gap-2 print:hidden">
+              <span className={`${LABEL} mr-1`}>Take it to</span>
+              <a href={`/strands#${links}`} className={`${TOOL} inline-flex items-center`}>Strands</a>
+              <a href={`/turnabout#${links}`} className={`${TOOL} inline-flex items-center`}>Turnabout</a>
+              <a href={`/sonnet#${new URLSearchParams({ t: text.trim() })}`} className={`${TOOL} inline-flex items-center`}>Sonnet</a>
+              <a href={`/every#${new URLSearchParams({ t: text.trim(), f: anagram.trim() })}`} className={`${TOOL} inline-flex items-center`}>Every One</a>
+            </nav>
+          </>
+        )}
+        <Drafts now={{ text, anagram }} label={LABEL} onOpen={open} />
+
         <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-3 print:hidden">
           <div className="flex flex-col gap-1.5">
             <span className={LABEL}>Export</span>
-            <div className="flex divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface">
+            <div className="flex divide-x divide-rule overflow-hidden rounded-[10px] border border-rule bg-surface">
               {(['txt', 'json'] as const).map((format) => (
                 <button
                   key={format}
                   type="button"
                   onClick={() => exportAs(format)}
                   aria-label={`Export the analysis as ${format.toUpperCase()}`}
-                  className="px-2.5 py-1.5 font-mono text-[11px] tracking-wide text-ink-soft uppercase transition-colors
+                  className="px-2.5 py-1.5 font-mono text-[12.5px] font-semibold text-ink-soft transition-colors
                              duration-150 hover:bg-accent-wash hover:text-accent"
                 >
                   {format}

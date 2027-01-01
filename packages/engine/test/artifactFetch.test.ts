@@ -24,7 +24,7 @@ import type { Response as EngineResponse } from '../src/protocol.ts';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
 const dictDir = resolve(repoRoot, 'apps/web/public/dict');
-const wasmPath = resolve(repoRoot, 'packages/engine/src/wasm/anagram_bg.wasm');
+const wasmPath = resolve(repoRoot, 'packages/engine/src/magna.wasm');
 
 const built = existsSync(resolve(dictDir, 'manifest.json')) && existsSync(wasmPath);
 

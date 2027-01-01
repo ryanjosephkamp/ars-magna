@@ -3,6 +3,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 
+import { PAGES } from './src/pages.ts';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -26,15 +28,15 @@ function precacheManifest(): Plugin {
         .map((name) => `/${name}`)
         // The dictionary is cached by the engine itself, and the definition
         // shards are fetched on demand; neither belongs in a precache.
-        .filter((path) => !path.startsWith('/dict/') && !path.startsWith('/defs/'));
+        .filter((path) => !path.startsWith('/dict/') && !path.startsWith('/defs/') && !path.startsWith('/atlas-data/'));
 
       this.emitFile({
         type: 'asset',
         fileName: 'precache.json',
-        // The four page shells, then the files from public/ the pages fetch at
+        // The page shells, then the files from public/ the pages fetch at
         // run time (the gallery's hits, the class terms, and the icon and
         // manifest), which a first visit fetches before the worker exists.
-        source: `${JSON.stringify({ files: ['/index.html', '/hits.html', '/build.html', '/how.html', '/hits.json', '/terms.json', '/icon.svg', '/manifest.webmanifest', ...files] }, null, 2)}\n`,
+        source: `${JSON.stringify({ files: ['/index.html', ...PAGES.map((page) => `/${page}.html`), '/hits.json', '/terms.json', '/icon.svg', '/manifest.webmanifest', ...files] }, null, 2)}\n`,
       });
     },
   };
@@ -67,7 +69,7 @@ function brotliHeaders(): Plugin {
 }
 
 /**
- * Serve `/hits`, `/build` and `/how` the way Cloudflare Pages does.
+ * Serve `/hits`, `/build` and the rest the way Cloudflare Pages does.
  *
  * Pages resolves an extensionless path to its `.html` file, so that is what the
  * site links to. Vite knows nothing of the convention and would answer 404,
@@ -75,13 +77,13 @@ function brotliHeaders(): Plugin {
  * thing the header exists to do.
  */
 function prettyUrls(): Plugin {
-  const PAGES: Record<string, string> = { '/hits': '/hits.html', '/build': '/build.html', '/how': '/how.html' };
+  const files: Record<string, string> = Object.fromEntries(PAGES.map((page) => [`/${page}`, `/${page}.html`]));
 
   const middleware = (req: IncomingMessage, _res: ServerResponse, next: () => void): void => {
     const [path = '', query] = (req.url ?? '').split('?');
     // `/hits/` and `/hits` are the same page; `/hits/<slug>/` is a built file
     // and is left alone.
-    const target = PAGES[path.endsWith('/') ? path.slice(0, -1) : path];
+    const target = files[path.endsWith('/') ? path.slice(0, -1) : path];
     if (target !== undefined) req.url = query === undefined ? target : `${target}?${query}`;
     next();
   };
@@ -109,13 +111,10 @@ export default defineConfig({
     // The dictionary artifacts in public/dict are content-hashed and served
     // pre-compressed; never inline them.
     assetsInlineLimit: 0,
-    // Four pages: the search, Discover, Build, and how Discover works.
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        hits: resolve(__dirname, 'hits.html'),
-        build: resolve(__dirname, 'build.html'),
-        how: resolve(__dirname, 'how.html'),
+        ...Object.fromEntries(PAGES.map((page) => [page, resolve(__dirname, `${page}.html`)])),
       },
     },
   },

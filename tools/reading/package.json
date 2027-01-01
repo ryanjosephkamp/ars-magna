@@ -1,0 +1,8 @@
+{
+  "name": "@ars-magna/reading",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node --experimental-strip-types build.mjs" },
+  "devDependencies": { "wordlist-english": "1.2.1", "wordnet-db": "3.1.14" }
+}

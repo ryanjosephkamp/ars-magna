@@ -10,20 +10,20 @@
  * all. The worker is a pure read-through cache; this is what puts things in it.
  */
 
+import { PAGES } from './pages.ts';
+
 /**
  * Where each page shell is fetched from: the address the site links to.
  * Cloudflare Pages answers `/hits.html` with a 308 redirect to `/hits` (and
  * `/index.html` with one to `/`), and a response that followed a redirect is
  * one the browser refuses to show for a navigation. Fetching the `.html`
- * names cached four redirected responses, so every page failed offline. Each
+ * names cached redirected responses, so every page failed offline. Each
  * shell is still stored under its `.html` name, which is what public/sw.js
  * looks up.
  */
 const SHELL_SOURCES: Readonly<Record<string, string>> = {
   '/index.html': '/',
-  '/hits.html': '/hits',
-  '/build.html': '/build',
-  '/how.html': '/how',
+  ...Object.fromEntries(PAGES.map((page) => [`/${page}.html`, `/${page}`])),
 };
 
 /**
@@ -45,7 +45,7 @@ export async function warmCache(): Promise<void> {
   if (!Array.isArray(files)) return;
 
   // The same cache the service worker reads; public/sw.js names it too.
-  const cache = await caches.open('ars-magna-v3');
+  const cache = await caches.open('ars-magna-v4');
   const missing = (
     await Promise.all(
       files.map(async (path) => {
@@ -68,6 +68,19 @@ export async function warmCache(): Promise<void> {
   );
 }
 
+/** The sonnet's sound file, put where the engine's own loader looks, so that the room works offline before it was ever opened. */
+async function warmSounds(): Promise<void> {
+  const cache = await caches.open('ars-magna-dict-v1');
+  const manifest = await fetch('/dict/sound.json');
+  if (!manifest.ok) return;
+  await cache.put('/dict/sound.json', manifest.clone());
+  const { sound } = (await manifest.json()) as { sound: { name: string } };
+  const file = `/dict/${sound.name}.br`;
+  if (await cache.match(file)) return;
+  const response = await fetch(file);
+  if (response.ok) await cache.put(file, response);
+}
+
 /**
  * Register the service worker and fill its cache. Production only: in dev a
  * service worker would sit in front of Vite's module graph and serve stale
@@ -81,7 +94,9 @@ export function startOffline(): void {
       // Offline support is an enhancement; a browser that refuses the
       // registration should still get a working site.
     });
-    void warmCache().catch(() => {});
+    void warmCache()
+      .then(warmSounds)
+      .catch(() => {});
   };
 
   // `load` may already have fired by the time this module runs — a bfcache

@@ -54,12 +54,12 @@ describe('a count in a worker of its own', () => {
 
   it('stops a worker whose count ran out of time, and starts a fresh one for the next', async () => {
     const c = clock();
-    // 10 nodes a millisecond, never exact: the 4-second limit ends it mid-rung with a floor.
+    // 10 nodes a millisecond, never exact: the 4-second limit ends it before it has a figure.
     const e = engines(c, { rate: 10, needs: Number.MAX_SAFE_INTEGER });
     const worker = new CountWorker({ create: e.create, wait: c.wait, limitMs: 4_000 });
     const first = worker.count(QUERY);
     await c.advance(4_000);
-    expect(await first).toEqual({ count: { kind: 'floor', total: '10000' }, timedOut: true, textLeftOut: false });
+    expect(await first).toEqual({ count: { kind: 'too-long' }, timedOut: true, textLeftOut: false });
     expect(e.started[0]!.stopped).toBe(true);
     const second = worker.count(QUERY);
     await c.advance(1);

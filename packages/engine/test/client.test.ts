@@ -3,7 +3,7 @@
  * message routing can be tested without a browser. The case that matters is
  * the one no request owns: the worker itself dying.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ArsMagnaClient } from '../src/index.ts';
 import type { Request, Response } from '../src/protocol.ts';
@@ -108,75 +108,73 @@ describe('ArsMagnaClient', () => {
     expect(client.status).toEqual({ state: 'failed', code: 'INTERNAL', message: 'out of memory' });
   });
 
-  it('kills and replaces a worker that is still busy when a new query arrives', async () => {
-    const { client, workers } = connectRespawning();
-    const [first] = workers;
-    ready(first!, 0);
+  it('leaves a busy worker its dictionary, and replaces one that does not hear the next search', async () => {
+    vi.useFakeTimers();
+    try {
+      const { client, workers } = connectRespawning();
+      const [first] = workers;
+      ready(first!, 0);
+      let firstDone = 0;
+      const firstId = client.solve({ ...QUERY, input: 'the quick brown fox jumps over the lazy dog' }, { onDone: () => firstDone++ });
+      first!.reply({ k: 'heard', id: firstId });
+      expect(client.busy).toBe(true);
 
-    let firstDone = 0;
-    client.solve({ ...QUERY, input: 'the quick brown fox jumps over the lazy dog' }, {
-      onDone: () => firstDone++,
-    });
-    expect(client.busy).toBe(true);
-    const pendingJump = client.nth(3n);
+      // The reader keeps typing before the first search answers. The worker hears, and is kept.
+      const heard = client.solve({ ...QUERY, input: 'dormitory' }, {});
+      first!.reply({ k: 'heard', id: heard });
+      vi.advanceTimersByTime(60_000);
+      expect(first!.terminated).toBe(false);
+      expect(workers).toHaveLength(1);
 
-    // The reader keeps typing before the pangram search answers.
-    let secondCount = '';
-    let secondLeftOut: boolean | null = null;
-    const secondId = client.solve({ ...QUERY, input: 'dormitory' }, {
-      onCount: (total, _candidates, textLeftOut) => {
-        secondCount = total;
-        secondLeftOut = textLeftOut;
-      },
-    });
-
-    expect(first!.terminated).toBe(true);
-    expect(workers).toHaveLength(2);
-    const second = workers[1]!;
-    expect(second.sent.map((m) => m.k)).toEqual(['init', 'solve']);
-    expect(second.sent[0]).toMatchObject({ k: 'init', baseUrl: '/dict' });
-    await expect(pendingJump).rejects.toThrow('cancelled');
-
-    // The new worker answers; the old query's handlers are gone.
-    ready(second, second.sent[0]!.id);
-    second.reply({ k: 'count', id: secondId, total: '3', candidates: 9, textLeftOut: true, unused: '', leet: [] });
-    second.reply({ k: 'solved', id: secondId, stats: { candidates: 9, elapsedMs: 1 } });
-    expect(secondCount).toBe('3');
-    // The page is told when the text's own row was left out of the count.
-    expect(secondLeftOut).toBe(true);
-    expect(client.busy).toBe(false);
-    expect(firstDone).toBe(0);
-
-    // An idle worker is kept: a third query does not respawn.
-    client.solve({ ...QUERY, input: 'listen' }, {});
-    expect(workers).toHaveLength(2);
-    expect(second.terminated).toBe(false);
+      // The next one is not heard: the worker is stuck, and a fresh one is asked the same query.
+      let total = '';
+      let leftOut: boolean | null = null;
+      const lost = client.solve({ ...QUERY, input: 'listen' }, {
+        onCount: (n, _candidates, textLeftOut) => {
+          total = n;
+          leftOut = textLeftOut;
+        },
+      });
+      const pendingJump = client.nth(3n);
+      const refused = expect(pendingJump).rejects.toThrow('cancelled');
+      vi.advanceTimersByTime(60_000);
+      await refused;
+      expect(first!.terminated).toBe(true);
+      expect(workers).toHaveLength(2);
+      const second = workers[1]!;
+      expect(second.sent.map((m) => m.k)).toEqual(['init', 'solve']);
+      expect(second.sent[1]).toMatchObject({ id: lost, query: { input: 'listen' } });
+      ready(second, second.sent[0]!.id);
+      second.reply({ k: 'count', id: lost, total: '3', candidates: 9, textLeftOut: true, unused: '', leet: [] });
+      second.reply({ k: 'solved', id: lost, stats: { candidates: 9, elapsedMs: 1 } });
+      expect(total).toBe('3');
+      // The page is told when the text's own row was left out of the count.
+      expect(leftOut).toBe(true);
+      expect(client.busy).toBe(false);
+      expect(firstDone).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it('cancels a search still running by replacing its worker, and leaves an idle one alone', () => {
+  it('stops a search still running without losing the worker', () => {
     const { client, workers } = connectRespawning();
     const [first] = workers;
     ready(first!, 0);
-
     let counts = 0;
     const id = client.solve({ ...QUERY, input: 'the quick brown fox jumps over the lazy dog' }, { onCount: () => counts++ });
     client.cancel();
-    expect(first!.terminated).toBe(true);
-    expect(workers).toHaveLength(2);
-    expect(workers[1]!.sent.map((m) => m.k)).toEqual(['init']);
+    expect(first!.terminated).toBe(false);
+    expect(first!.sent.at(-1)!.k).toBe('stop');
     expect(client.busy).toBe(false);
-    // Nothing arrives for the canceled query, even from the old worker.
+    // Nothing arrives for the canceled query.
     first!.reply({ k: 'count', id, total: '9', candidates: 1, textLeftOut: false, unused: '', leet: [] });
     expect(counts).toBe(0);
-
-    // A search that has answered leaves its worker as it is.
-    const second = workers[1]!;
-    ready(second, second.sent[0]!.id);
+    // A search that has answered has nothing to stop.
     const done = client.solve({ ...QUERY, input: 'listen' }, {});
-    second.reply({ k: 'solved', id: done, stats: { candidates: 1, elapsedMs: 1 } });
+    first!.reply({ k: 'solved', id: done, stats: { candidates: 1, elapsedMs: 1 } });
     client.cancel();
-    expect(second.terminated).toBe(false);
-    expect(workers).toHaveLength(2);
+    expect(first!.sent.at(-1)!.k).toBe('solve');
   });
 
   it('asks for a page once until its batch arrives, then again, and afresh for a new query', () => {
@@ -255,34 +253,6 @@ describe('ArsMagnaClient', () => {
     const refused = client.count({ ...QUERY, mustInclude: ['zz'] });
     worker.reply({ k: 'error', id: worker.sent.at(-1)!.id, code: 'UNKNOWN_WORD', message: '"zz" is not in this dictionary tier' });
     await expect(refused).rejects.toThrow('not in this dictionary tier');
-  });
-
-  it('does not make a new search wait behind a count that is still running', async () => {
-    const { client, workers } = connectRespawning();
-    const [first] = workers;
-    ready(first!, 0);
-
-    // A search that has finished, then a filter's count on it.
-    const searchId = client.solve(QUERY, {});
-    first!.reply({ k: 'solved', id: searchId, stats: { candidates: 9, elapsedMs: 1 } });
-    expect(client.busy).toBe(false);
-    const filter = client.count({ ...QUERY, mustInclude: ['a'] });
-
-    // The reader changes the text before the count is answered.
-    client.solve({ ...QUERY, input: 'listen' }, {});
-    expect(first!.terminated).toBe(true);
-    await expect(filter).rejects.toThrow('cancelled');
-    expect(workers[1]!.sent.map((m) => m.k)).toEqual(['init', 'solve']);
-
-    // Once a count is answered, the worker is idle again and is kept.
-    const second = workers[1]!;
-    ready(second, second.sent[0]!.id);
-    second.reply({ k: 'solved', id: second.sent[1]!.id, stats: { candidates: 9, elapsedMs: 1 } });
-    const answered = client.count({ ...QUERY, mustInclude: ['lens'] });
-    second.reply({ k: 'count', id: second.sent.at(-1)!.id, total: '2', candidates: 0, textLeftOut: false, unused: '', leet: [] });
-    await expect(answered).resolves.toEqual({ total: '2', textLeftOut: false, unused: '' });
-    client.solve({ ...QUERY, input: 'silent' }, {});
-    expect(workers).toHaveLength(2);
   });
 
   it('still routes ordinary per-request errors to their own handler', () => {

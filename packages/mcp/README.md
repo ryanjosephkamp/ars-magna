@@ -2,7 +2,7 @@
 
 The Ars Magna engine as MCP tools: `solve`, `count`, `nth`, `explain_word` and `propose_hit`. Lets a chat drive the Greatest Hits workflow ("find me the best anagrams of these ten companies", "what does *za* mean", "propose this one for review").
 
-Needs the built engine and the committed dictionary: run `pnpm install && pnpm wasm:build` once in the repository.
+Needs the built engine and the committed dictionary: run `pnpm install` once in the repository.
 
 ## Claude Code
 

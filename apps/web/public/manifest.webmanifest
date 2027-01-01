@@ -4,8 +4,8 @@
   "description": "Every way your letters can spell something else.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbfbfc",
-  "theme_color": "#fbfbfc",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
   "icons": [
     {
       "src": "/icon.svg",

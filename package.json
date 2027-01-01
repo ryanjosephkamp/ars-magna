@@ -3,16 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ars Magna \u2014 find every multi-word anagram of any text.",
+  "description": "Ars Magna — find every multi-word anagram of any text.",
   "packageManager": "pnpm@11.7.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "dev": "pnpm --filter @ars-magna/web dev",
-    "build": "pnpm run wasm:build && pnpm --filter @ars-magna/web build",
+    "build": "pnpm --filter @ars-magna/web build",
     "preview": "pnpm --filter @ars-magna/web preview",
-    "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p packages/engine && tsc --noEmit -p tools/dict-build && tsc --noEmit -p tools/hits && tsc --noEmit -p packages/mcp",
+    "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p packages/engine && tsc --noEmit -p tools/dict-build && tsc --noEmit -p tools/hits && tsc --noEmit -p tools/atlas && tsc --noEmit -p packages/mcp",
     "test": "vitest run",
     "test:watch": "vitest",
     "dict:fetch": "pnpm --filter @ars-magna/dict-build run fetch",
@@ -53,13 +53,24 @@
     "promotions:ingest": "pnpm --filter @ars-magna/hits run promotions:ingest",
     "promotions:apply": "pnpm --filter @ars-magna/hits run promotions:apply",
     "promotions:block": "pnpm --filter @ars-magna/hits run promotions:block",
+    "atlas:build": "pnpm --filter @ars-magna/atlas run build",
+    "atlas:check": "uv run tools/atlas/check.py",
+    "atlas:publish": "pnpm --filter @ars-magna/atlas run publish",
     "votes:convert": "node --experimental-strip-types apps/web/scripts/convert-promotions.ts",
+    "engine:build": "sh engine/build.sh",
+    "engine:compare": "node --experimental-strip-types test/engine.mjs",
+    "engine:classics": "node --experimental-strip-types test/classics.mjs",
+    "reading:build": "node tools/reading/build.mjs",
+    "sound:build": "node --experimental-strip-types tools/reading/sound.mjs",
     "wasm:build": "bash scripts/build-wasm.sh",
     "rust:test": "cargo test --workspace"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
+    "cmu-pronouncing-dictionary": "3.0.0",
+    "topojson-client": "^3.1.0",
     "typescript": "^5.9.2",
+    "us-atlas": "^3.0.1",
     "vitest": "^3.2.4"
   }
 }

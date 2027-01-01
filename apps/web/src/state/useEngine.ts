@@ -3,6 +3,7 @@ import {
   ArsMagnaClient,
   DEFAULT_QUERY,
   normalizeLetters,
+  totalKind,
   type ClassName,
   type DictForm,
   type EngineStatus,
@@ -209,10 +210,9 @@ export function useEngine(query: Query) {
 
   /** Pick a uniformly random result by unranking, so it works at any total. */
   const surpriseMe = useCallback(async (): Promise<string[] | null> => {
-    const total = results.total.replace('>', '');
-    if (total === '0') return null;
-
-    const max = BigInt(total);
+    // Without an exact count only the answers in hand have a place to be fetched from.
+    const max = totalKind(results.total) === 'exact' ? BigInt(results.total) : BigInt(results.length);
+    if (max === 0n) return null;
     // Draw 64 random bits and reduce. The modulo bias is far below anything
     // that matters for picking something fun to look at.
     const bits = new BigUint64Array(1);

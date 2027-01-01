@@ -40,7 +40,7 @@ type Props = {
 
 export function Controls({ query, counts, termCounts, onChange, invalidWord }: Props) {
   return (
-    <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
+    <div className="grid grid-cols-2 items-end gap-x-4 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-8">
       <TierPicker
         value={query.tier}
         counts={counts}
@@ -93,7 +93,7 @@ export function Controls({ query, counts, termCounts, onChange, invalidWord }: P
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase">
+      <span className="text-[13px] font-semibold text-ink-soft">
         {label}
       </span>
       {children}
@@ -116,9 +116,9 @@ export function TierPicker({
   onChange(tier: Tier): void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="col-span-2 flex flex-col gap-1.5">
       <span
-        className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase"
+        className="text-[13px] font-semibold text-ink-soft"
         id="tier-label"
       >
         Dictionary
@@ -126,8 +126,7 @@ export function TierPicker({
       <div
         role="radiogroup"
         aria-labelledby="tier-label"
-        className="flex flex-wrap divide-x divide-rule overflow-hidden rounded-[3px] border
-                   border-rule bg-surface"
+        className="grid grid-cols-4 gap-px overflow-hidden rounded-[10px] border border-rule bg-rule sm:flex"
       >
         {TIERS.map((tier) => {
           const active = tier === value;
@@ -139,15 +138,15 @@ export function TierPicker({
               aria-checked={active}
               title={TIER_HINT[tier]}
               onClick={() => onChange(tier)}
-              className={`px-3 py-1.5 text-sm transition-colors duration-150 ${
+              className={`flex min-h-11 flex-col items-center justify-center px-1 py-1 text-sm transition-colors duration-150 sm:min-h-0 sm:flex-row sm:items-baseline sm:px-3 sm:py-1.5 ${
                 active
                   ? 'bg-accent-wash font-medium text-accent'
-                  : 'text-ink-soft hover:bg-sunken hover:text-ink'
+                  : 'bg-surface text-ink-soft hover:bg-sunken hover:text-ink'
               }`}
             >
               {TIER_LABEL[tier]}
               {counts && (
-                <span className="ml-1.5 font-mono text-[10px] opacity-60">
+                <span className="font-mono text-[11.5px] opacity-70 sm:ml-1.5">
                   {compact(counts[tier])}
                 </span>
               )}
@@ -180,14 +179,14 @@ export function ClassPicker({
   const shown = shownClasses(counts);
   if (shown.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium tracking-[0.08em] text-ink-faint uppercase" id="terms-label">
+    <div className="col-span-2 flex flex-col gap-1.5">
+      <span className="text-[13px] font-semibold text-ink-soft" id="terms-label">
         Terms
       </span>
       <div
         role="group"
         aria-labelledby="terms-label"
-        className="flex flex-wrap divide-x divide-rule overflow-hidden rounded-[3px] border border-rule bg-surface"
+        className="grid grid-cols-3 gap-px overflow-hidden rounded-[10px] border border-rule bg-rule sm:flex sm:flex-wrap"
       >
         {shown.map((name) => {
           const on = value.includes(name);
@@ -196,9 +195,9 @@ export function ClassPicker({
             <label
               key={name}
               title={CLASS_HINT[name]}
-              className={`flex items-baseline px-3 py-1.5 text-sm transition-colors duration-150 has-[:focus-visible]:outline
+              className={`flex min-h-11 items-center justify-center px-2 py-1.5 text-sm transition-colors duration-150 sm:min-h-0 sm:items-baseline sm:px-3 has-[:focus-visible]:outline
                           has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-                            on ? 'bg-accent-wash font-medium text-accent' : 'text-ink-soft hover:bg-sunken hover:text-ink'
+                            on ? 'bg-accent-wash font-medium text-accent' : 'bg-surface text-ink-soft hover:bg-sunken hover:text-ink'
                           }`}
             >
               <input
@@ -208,7 +207,7 @@ export function ClassPicker({
                 className="sr-only"
               />
               {CLASS_LABEL[name]}
-              {count > 0 && <span className="ml-1.5 font-mono text-[10px] opacity-60">{compact(count)}</span>}
+              {count > 0 && <span className="ml-1.5 font-mono text-[11.5px] opacity-60">{compact(count)}</span>}
             </label>
           );
         })}
@@ -238,7 +237,7 @@ function NumberPicker({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-[34px] rounded-[3px] border border-rule bg-surface px-2 text-sm text-ink
+        className="h-11 w-full rounded-[10px] border border-rule bg-surface px-2 text-base text-ink sm:h-[34px] sm:w-auto sm:text-sm
                    transition-colors duration-150 hover:border-rule-strong"
       >
         {options.map((option) => (
@@ -332,7 +331,7 @@ function WordsField({
         aria-describedby={message !== null ? `${id}-error` : undefined}
         autoComplete="off"
         spellCheck={false}
-        className={`h-[34px] w-32 rounded-[3px] border bg-surface px-2 text-sm transition-colors
+        className={`h-11 w-full rounded-[10px] border bg-surface px-2 text-base transition-colors sm:h-[34px] sm:w-32 sm:text-sm
                     duration-150 placeholder:text-ink-faint ${
                       message !== null ? 'border-accent text-accent' : 'border-rule hover:border-rule-strong'
                     }`}
